@@ -3,7 +3,8 @@ import { network, motion } from "./network.mjs";
 const $ = (id) => document.getElementById(id);
 const pad = $("pad"),
   ctx = pad.getContext("2d"),
-  symbols = "0123456789Nk";
+  symbols = "0123456789NkEfVcDUJStBalGrKmipC";
+let lastResult = 0;
 const pages = Array.from(symbols, () => []);
 let pos = 0,
   active = null,
@@ -122,28 +123,43 @@ function updateButtons() {
   $("next").disabled = disabled || !valid(pages[pos]);
   $("skip").disabled = disabled;
 }
+function letter(i) {
+  return (
+    (symbols[i] === symbols[i].toUpperCase() ? "Uppercase " : "Lowercase ") +
+    symbols[i]
+  );
+}
 function refresh() {
   paint(ctx, pages[pos], 720);
   const optional = pos >= 10;
   $("step").textContent = optional
-    ? "Letter " + (pos - 9) + " of 2"
+    ? "Letter " + (pos - 9) + " of 21"
     : "Digit " + (pos + 1) + " of 10";
-  $("remaining").textContent = optional ? "Optional" : "2 optional letters";
+  $("remaining").textContent = optional
+    ? pos < 12
+      ? "N and k"
+      : "Optional"
+    : "Then N and k";
   const label = document.createElement("strong");
   label.textContent = symbols[pos];
   $("prompt").replaceChildren(
-    pos === 10 ? "Uppercase " : pos === 11 ? "Lowercase " : "Draw ",
+    optional ? letter(pos).split(" ")[0] + " " : "Draw ",
     label,
   );
   $("skip").hidden = !optional;
+  $("skip").textContent =
+    pos < 12 ? "See results with digits only" : "Back to previous scores";
+  const editing = lastResult > pos;
   $("next").textContent = pending
     ? "Scoring…"
-    : pos === 11
+    : pos >= 11 || editing
       ? "See results →"
       : "Next →";
   const first = pages.findIndex((s) => !valid(s));
   slots.forEach((el, i) => {
-    el.disabled = pending || i === pos || (first >= 0 && i > first);
+    el.hidden = i >= Math.max(12, lastResult, pos + 1);
+    el.disabled =
+      active !== null || pending || i === pos || (first >= 0 && i > first);
     el.setAttribute("aria-current", String(i === pos));
     el.setAttribute(
       "aria-label",
@@ -151,6 +167,9 @@ function refresh() {
     );
     el.replaceChildren(i !== pos && valid(pages[i]) ? preview(i) : symbols[i]);
   });
+  const strip = $("strip");
+  strip.scrollLeft =
+    slots[pos].offsetLeft - strip.clientWidth / 2 + slots[pos].clientWidth / 2;
   updateButtons();
 }
 function point(e) {
@@ -198,19 +217,27 @@ $("clear").onclick = () => {
   refresh();
 };
 $("next").onclick = () => {
-  if (pos === 11) return results(12);
+  if (lastResult > pos) return results(lastResult);
+  if (pos >= 11) return results(pos + 1);
   pos++;
   refresh();
 };
-$("skip").onclick = () => results(10);
+$("skip").onclick = () => results(pos < 12 ? 10 : pos);
+$("extend").onclick = () => back(lastResult);
 $("info").onclick = () => $("details").showModal();
 $("restart").onclick = () => {
   pages.forEach((s) => (s.length = 0));
+  lastResult = 0;
+  exportText = "";
+  $("manual").value = "";
+  $("rows").replaceChildren();
+  $("school").replaceChildren();
+  $("history").open = false;
   $("samples").replaceChildren();
   $("charts").replaceChildren();
   back(0);
 };
-$("revise").onclick = () => back(10);
+$("revise").onclick = () => back(lastResult - 1);
 function back(i) {
   $("results").hidden = true;
   $("play").hidden = false;
@@ -266,9 +293,62 @@ function predict(drawings, fold = null) {
     sex: aggregate(predictions, "sex"),
     age: aggregate(predictions, "age"),
     hand: aggregate(predictions, "hand"),
+    history: [
+      10,
+      ...Array.from(
+        { length: Math.max(0, samples.length - 11) },
+        (_, j) => 12 + j,
+      ),
+    ].map((n) => ({ n, scores: education(n) })),
     education: education(samples.length),
     baseline: samples.length > 10 ? education(10) : null,
   };
+}
+
+let exportText = "";
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(exportText);
+    $("notice").textContent = "Copied all scores. No drawings included.";
+  } catch {
+    $("manual").value = exportText;
+    $("manual").hidden = false;
+    $("manual").focus();
+    $("manual").select();
+    $("notice").textContent = "Select and copy the scores below.";
+  }
+};
+function showHistory(scores) {
+  const percent = (v) => (v * 100).toFixed(1);
+  const lines = [
+    "Inkling · scores (%)",
+    "Recorded sex (female, male) " + scores.sex.map(percent).join(" / "),
+    "Hand (right, left) " + scores.hand.map(percent).join(" / "),
+    "Age (18–24, 25–44, 45+) " + scores.age.map(percent).join(" / "),
+    "Education · digits + letters | elementary / middle / high / postsecondary",
+  ];
+  $("rows").replaceChildren();
+  for (const row of scores.history) {
+    const tr = document.createElement("tr");
+    const added =
+      row.n === 10 ? "0–9" : row.n === 12 ? "+Nk" : "+" + symbols[row.n - 1];
+    const values = row.scores.map(percent);
+    lines.push(
+      (symbols.slice(10, row.n) || "0–9") + " | " + values.join(" / "),
+    );
+    for (const [i, value] of [added, ...values].entries()) {
+      const cell = document.createElement(i ? "td" : "th");
+      if (!i) cell.scope = "row";
+      cell.textContent = value;
+      tr.append(cell);
+    }
+    $("rows").append(tr);
+  }
+  exportText = lines.join("\n");
+  $("notice").textContent = "";
+  $("manual").hidden = true;
+  $("manual").value = "";
+  $("count").textContent = "(" + scores.history.length + ")";
 }
 
 async function results(n) {
@@ -282,10 +362,39 @@ async function results(n) {
       requestAnimationFrame(() => requestAnimationFrame(resolve)),
     );
     const scores = predict(pages.slice(0, n));
+    lastResult = n;
+    const done = n === symbols.length;
+    $("stage").textContent =
+      n === 10
+        ? "Digits only"
+        : "Your results · " + (n - 10) + " of 21 letters";
     $("description").textContent =
-      n === 12
-        ? "Only education uses N and k. Changes show percentage points (pp) from your digits alone."
-        : "Your ten digits inform all four scores. Try N and k to see how the education scores change.";
+      n === 10
+        ? "Add N and k to see how the education scores change."
+        : n === 12
+          ? "Added N and k. Changes are in percentage points (pp) from digits alone."
+          : "Added " +
+            symbols[n - 1] +
+            ". Changes are in percentage points (pp) from the previous result.";
+    $("school").replaceChildren(
+      chart(
+        "Education",
+        ["Elementary", "Middle school", "High school", "Postsecondary"],
+        scores.education,
+        scores.history.at(-2)?.scores,
+      ),
+    );
+    $("extend").hidden = done;
+    $("extend").textContent = done
+      ? ""
+      : n === 10
+        ? "Try N and k →"
+        : "Add " + symbols[n] + " →";
+    $("extend").setAttribute(
+      "aria-label",
+      done ? "Complete" : n === 10 ? "Try N and k" : "Add " + letter(n),
+    );
+    showHistory(scores);
     $("samples").replaceChildren(
       ...pages.slice(0, n).map((_, i) => preview(i)),
     );
@@ -293,14 +402,8 @@ async function results(n) {
       chart("Recorded sex", ["Female", "Male"], scores.sex),
       chart("Handedness", ["Right", "Left"], scores.hand),
       chart("Age range", ["18–24", "25–44", "45+"], scores.age),
-      chart(
-        "Education",
-        ["Elementary", "Middle school", "High school", "Postsecondary"],
-        scores.education,
-        scores.baseline,
-      ),
     );
-    $("revise").textContent = n === 10 ? "Try the letters →" : "Edit samples";
+    $("revise").textContent = "Edit samples";
     $("play").hidden = true;
     $("results").hidden = false;
     window.scrollTo(0, 0);

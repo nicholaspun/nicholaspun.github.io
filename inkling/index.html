@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · A handwriting experiment</title>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=letters21">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=letters21"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
@@ -17,9 +17,9 @@
 <div class="intro">
 <div class="eyebrow"><b></b> A handwriting experiment</div>
 <h1>What does your<br><em>handwriting</em> say?</h1>
-<p class="summary">Write the digits 0–9, then try two letters. Explore what shape and rhythm suggest about age, handedness, recorded sex and education.</p>
+<p class="summary">Write 0–9, then N and k. See your scores and add one letter at a time to explore how the education estimate changes.</p>
 <p class="caution">For curiosity only. Use your finger for the closest match to the study.</p>
-<div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">2 optional letters</span></div>
+<div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">Then N and k</span></div>
 <div id="strip" aria-label="Your samples"></div>
 <p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h12v9H4zM6 8V6a4 4 0 1 1 8 0v2M10 11v3"/></svg>Your drawings stay in this tab.</p>
 </div>
@@ -34,12 +34,21 @@
 </div>
 </section>
 <section id="results" hidden>
-<div class="eyebrow"><b></b> Your results</div>
+<div class="eyebrow"><b></b> <span id="stage">Your results</span></div>
 <h1>In your <em>hand.</em></h1>
 <p id="description"></p>
+<div id="school"></div>
+<div class="buttons" id="actions"><button id="copy">Copy scores</button><button class="primary" id="extend"></button></div>
+<p id="notice" role="status"></p>
+<textarea id="manual" readonly hidden aria-label="Scores to copy"></textarea>
+<details id="history">
+<summary>Education history <span id="count"></span></summary>
+<p>Each row includes all ten digits and every letter up to that point. Scores are percentages.</p>
+<table><thead><tr><th scope="col">Added</th><th scope="col">Elem.</th><th scope="col">Middle</th><th scope="col">High</th><th scope="col">Postsec.</th></tr></thead><tbody id="rows"></tbody></table>
+</details>
 <div id="samples"></div>
 <aside><b>Read these as experimental scores.</b> The motion model learned from adults drawing digits with a finger. Schooling scores come from paper samples and can be misleading on screens.</aside>
-<div id="charts"></div>
+<p class="eyebrow"><b></b> From your digits alone</p><div id="charts"></div>
 <p class="caution">These are model scores for categories in the training data. They can reflect how you drew on this screen and cannot establish your identity or schooling.</p>
 <div class="buttons"><button id="restart">Start over</button><button class="primary" id="revise">Try the letters</button></div>
 </section>
@@ -47,12 +56,12 @@
 </main>
 <dialog id="details" aria-labelledby="about"><form method="dialog"><button class="plain" aria-label="Close">×</button></form>
 <h2 id="about">How it works</h2>
-<p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9 you can stop, or add an uppercase N and lowercase k to compare scores.</p>
+<p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9 you can stop, or add uppercase N and lowercase k. Then add up to 19 more letters, checking your results after each one. You can stop at any stage.</p>
 <p>For the ten digits, C4 combines a 28 × 28 image, the order and direction of your strokes, and your relative drawing rhythm. We average 15 models trained on different subsets of <a href="https://github.com/PhilipCorr/numeral-gesture-dataset" target="_blank" rel="noopener noreferrer">Numeral Gestures</a>.</p>
 <p>The phone study included adults and recorded sex, age range and handedness. The sex labels do not measure gender identity. The study had only 29 left-handed writers. A mouse, stylus or different touchscreen may produce different results.</p>
-<p>Three F5 image models score education using the digits and any optional letters. N and k came first in an exploratory letter selection. We lack touchscreen education labels, so we cannot check this score on phones.</p>
+<p>Three F5 image models score education using the digits and any optional letters. The order came from an exploratory study of paper handwriting. Changes in percentage points (pp) compare each step to the previous one. We lack touchscreen education labels, so we cannot check this score on phones.</p>
 <p>These categories do not describe everyone. The percentages are model outputs, not verified probabilities about you. Don’t use them to make decisions about people.</p>
-<p>There are no accounts, analytics or drawing uploads. Refresh to erase your samples. Your browser downloads the model files from the site.</p>
+<p>Copy scores puts the scores and letter sequence on your clipboard. Your drawings stay in this tab. There are no accounts, analytics or drawing uploads. Refresh to erase your samples. Your browser downloads the model files from the site.</p>
 <p class="citation">Research demo based on <a href="https://arxiv.org/abs/2612.07856" target="_blank" rel="noopener noreferrer">MFHD by Mehmet Tutar and Serdar Ciftci</a>. Inspired by <a href="https://numbers.hitorikoubou.com/" target="_blank" rel="noopener noreferrer">Number Tells</a>.</p>
 </dialog>
 </body></html>
