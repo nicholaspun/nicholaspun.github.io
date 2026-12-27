@@ -288,7 +288,7 @@ export function network(meta, buffer) {
     }
     const style = !!meta.calibration;
     const dual = style || meta.architecture === "E12-P";
-    function classify(visuals, paths, { legacyFullSex = false } = {}) {
+    function classify(visuals, paths, { legacyFullSex = false, prompt } = {}) {
       if (
         visuals.length !== paths.length ||
         !(style ? [10, 12, 13] : [10]).includes(paths.length)
@@ -312,16 +312,18 @@ export function network(meta, buffer) {
       const mixed = dual
         ? paths.map((_, d) => transform(fuse(streams.map((s) => s[d]))))
         : [];
-      function readout(n) {
+      function readout(n, indices) {
+        const select = (stream) =>
+          indices ? indices.map((i) => stream[i]) : stream.slice(0, n);
         const z = new Float32Array(128);
         tokens.forEach((stream, i) => {
-          const pooled = pooledTokens(stream.slice(0, n));
+          const pooled = pooledTokens(select(stream));
           const aligned = norm(dense(pooled, "fusion.align." + i));
           for (let j = 0; j < 128; j++) z[j] += aligned[j] / streams.length;
         });
         let inputs = [z, z, z];
         if (dual) {
-          const early = norm(pooledTokens(mixed.slice(0, n)));
+          const early = norm(pooledTokens(select(mixed)));
           const late = norm(z);
           inputs = Array.from(tensors["fusion.offset"], (logit) => {
             const weight = 1 / (1 + Math.exp(-logit));
@@ -334,8 +336,13 @@ export function network(meta, buffer) {
           hand: softmax(dense(inputs[2], "fusion.hand")),
         };
       }
-      const result = readout(paths.length);
-      // The thirteenth character, U, belongs to age and education only.
+      const ageSymbols = agePrompt(prompt);
+      const indices =
+        ageSymbols !== prompt
+          ? Array.from(ageSymbols, (c) => prompt.indexOf(c))
+          : undefined;
+      const result = readout(paths.length, indices);
+      // The last letter belongs to age and education only.
       // Replay older research exports with their original 13-character readout.
       if (paths.length === 13 && !legacyFullSex) result.sex = readout(12).sex;
       if (paths.length > 10) result.hand = readout(10).hand;
@@ -355,4 +362,9 @@ export function calibratedHand(scores, calibration) {
   const q =
     left > 0.5 ? Math.max(0.5 + Number.EPSILON / 2, raw) : Math.min(0.5, raw);
   return [1 - q, q];
+}
+
+// A separate age subset for the experimental 13-character page.
+export function agePrompt(prompt) {
+  return prompt === "0123456789Dfg" ? "013689Dfg" : prompt;
 }

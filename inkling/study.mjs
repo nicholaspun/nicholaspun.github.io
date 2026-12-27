@@ -130,6 +130,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
       },
       prompt: symbols,
       sex_prompt: result.sexPrompt,
+      ...(result.agePrompt ? { age_prompt: result.agePrompt } : {}),
       ...(result.scoredPrompt ? { scored_prompt: result.scoredPrompt } : {}),
       pointer: input,
       reported_tool: $("tool").value || null,

@@ -15,7 +15,7 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
-    <link rel="stylesheet" href="./research.css?v=six1" />
+    <link rel="stylesheet" href="./research.css?v=pairs1" />
     <script type="module" src="./research.mjs?v=six1"></script>
   </head>
   <body>
@@ -548,8 +548,9 @@
         </div>
         <p data-for="mplus m">
           Three encoders each produce 128 numbers. Each vector takes two routes.
-          One keeps the original features and the other learns which patterns
-          tend to recur across a writer’s characters.
+          One keeps the original features. The other uses a learned style
+          projection to capture patterns that recur across a writer’s
+          characters.
         </p>
         <p data-for="e12p" hidden>
           Three encoders turn each digit into three lists of 128 numbers. E12-P
@@ -635,37 +636,36 @@
           aria-labelledby="styleHeading"
         >
           <div class="stage" id="styleHeading">
-            <span id="styleName">M+</span> · 01 / Shared encoders
+            <span id="styleName">M+</span> · One character at a time
           </div>
-          <div class="encoders">
-            <div>
+          <div class="view-pairs">
+            <div class="stage">01 / Encoders</div>
+            <div class="stage">02 / Original + style</div>
+            <div class="source">
               <strong>Shape</strong><span>28 × 28 pixels</span
               ><small>2D CNN</small>
             </div>
-            <div>
-              <strong>Polar motion</strong><span>Steps + stroke starts</span
+            <div class="views">
+              <strong>Shape</strong><span>+ shape style</span
+              ><small>2 × 128 features</small>
+            </div>
+            <div class="source">
+              <strong>Polar motion</strong
+              ><span>Direction, distance and stroke starts</span
               ><small>1D CNN</small>
             </div>
-            <div>
+            <div class="views">
+              <strong>Polar motion</strong><span>+ motion style</span
+              ><small>2 × 128 features</small>
+            </div>
+            <div class="source">
               <strong>Rhythm</strong><span>32 time shares</span
               ><small>1D CNN</small>
             </div>
-          </div>
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M49 0V6 Q49 10 53 10H247 Q251 10 251 6V0 M150 0V20" />
-          </svg>
-          <div class="tensor">3 encoders × 128 features</div>
-          <div class="stage">
-            02 / Keep each original and learn a style projection
-          </div>
-          <div class="encoders styles">
-            <div><strong>Shape</strong><small>+ shape style</small></div>
-            <div><strong>Direction</strong><small>+ path style</small></div>
-            <div><strong>Rhythm</strong><small>+ rhythm style</small></div>
+            <div class="views">
+              <strong>Rhythm</strong><span>+ rhythm style</span
+              ><small>2 × 128 features</small>
+            </div>
           </div>
           <div class="tensor">6 views × 128 features per character</div>
           <svg

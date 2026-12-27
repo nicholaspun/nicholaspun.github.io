@@ -1,9 +1,15 @@
-import { setupStudy } from "./study.mjs?v=split1";
-import { network, motion, calibratedHand } from "./network.mjs?v=split1";
+import { setupStudy } from "./study.mjs?v=dfg1";
+import {
+  network,
+  motion,
+  calibratedHand,
+  agePrompt,
+} from "./network.mjs?v=dfg1";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
-const standard = "0123456789DfU";
+const promptTest = document.body.hasAttribute("data-prompt-test");
+const standard = promptTest ? "0123456789Dfg" : "0123456789DfU";
 const primary = "M+";
 const stems = { "M+": "mplus", M: "m", "E12-P": "e12p", C4: "temporal" };
 // The collection starts with the same prompt as the demo.
@@ -178,7 +184,8 @@ function refresh() {
         : "Lowercase ",
     label,
   );
-  $("skip").hidden = !optional;
+  $("skip").hidden = promptTest || !optional;
+  if (promptTest) $("remaining").textContent = pos + 1 + " of 13 characters";
   $("skip").textContent =
     pos === 12 ? "See results with D and f" : "See results with digits only";
   $("next").textContent = pending
@@ -376,11 +383,14 @@ function prepareMessage(scores, n, samples) {
   );
   const input = tools.size === 1 ? [...tools][0] : "mixed";
   const scored = standard.slice(0, n);
+  const motionSymbols =
+    selected === "M" || selected === "M+" ? scored : scored.slice(0, 10);
   const prompt =
     "0–9" + (scored.length > 10 ? " + " + [...scored.slice(10)].join(" ") : "");
   study.prepare({
     motionModel: selected,
-    sexPrompt: scored.slice(0, selected === "M" || selected === "M+" ? 12 : 10),
+    ...(promptTest ? { agePrompt: agePrompt(motionSymbols) } : {}),
+    sexPrompt: motionSymbols.slice(0, 12),
     drawings: pages.slice(0, n),
     samples,
     scores,
@@ -410,6 +420,10 @@ function prepareMessage(scores, n, samples) {
       (selected === "M" || selected === "M+")
     )
       summaryLines.push(row(title + " 0–9 + D f", scores[key]));
+    else if (promptTest && key === "age")
+      summaryLines.push(
+        row(title + " " + agePrompt(motionSymbols), scores[key]),
+      );
     else summaryLines.push(row(title, scores[key]));
   }
   updateMessage();
@@ -493,7 +507,9 @@ function predict(
   const paths = drawings.slice(0, n).map(motion);
   const predictions = ensemble
     .filter((m) => fold === null || m.fold === fold)
-    .map((m) => m.classify(visual[m.static], paths));
+    .map((m) =>
+      m.classify(visual[m.static], paths, { prompt: standard.slice(0, n) }),
+    );
   const tokens = models.visual.map((m) => samples.map(m.token));
   const education = (n) =>
     aggregate(
@@ -537,16 +553,24 @@ function showModel(name, ensemble) {
   };
   $("modelNote").textContent = notes[name] + " Education stays on F5.";
   if (!collection) {
-    const letters = n === 12 ? "D and f" : "D, f and U";
-    $("description").textContent =
-      n === 10
-        ? "All four scores use your digits. Try D, f and U to compare."
-        : (isStyle
-            ? "D and f inform recorded sex, age and education. " +
-              (n === 13 ? "U only affects age and education. " : "") +
-              "Handedness uses digits only."
-            : letters + " only inform education.") +
-          " Education changes are in percentage points (pp) from digits alone.";
+    if (promptTest) {
+      $("description").textContent =
+        (isStyle
+          ? "Age uses 0, 1, 3, 6, 8, 9, D, f and g. Recorded sex uses all digits plus D and f. Handedness uses digits only."
+          : "Recorded sex, age and handedness use digits only.") +
+        " Education uses all 13 characters. Changes are in percentage points (pp) from digits alone.";
+    } else {
+      const letters = n === 12 ? "D and f" : "D, f and U";
+      $("description").textContent =
+        n === 10
+          ? "All four scores use your digits. Try D, f and U to compare."
+          : (isStyle
+              ? "D and f inform recorded sex, age and education. " +
+                (n === 13 ? "U only affects age and education. " : "") +
+                "Handedness uses digits only."
+              : letters + " only inform education.") +
+            " Education changes are in percentage points (pp) from digits alone.";
+    }
   }
   $("charts").replaceChildren(
     ...traits.map(([key, title, names]) =>
