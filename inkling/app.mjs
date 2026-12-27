@@ -5,6 +5,7 @@ const pad = $("pad"),
   ctx = pad.getContext("2d"),
   symbols = "0123456789Nk";
 const pages = Array.from(symbols, () => []);
+const inputTypes = new WeakMap();
 let pos = 0,
   active = null,
   pending = false,
@@ -165,7 +166,12 @@ pad.onpointerdown = (e) => {
   if (active !== null || pending || e.button !== 0) return;
   active = e.pointerId;
   pad.setPointerCapture(active);
-  pages[pos].push([point(e)]);
+  const stroke = [point(e)];
+  inputTypes.set(
+    stroke,
+    e.pointerType === "mouse" ? "mouse/trackpad" : e.pointerType || "unknown",
+  );
+  pages[pos].push(stroke);
   updateButtons();
 };
 pad.onpointermove = (e) => {
@@ -208,10 +214,15 @@ $("restart").onclick = () => {
   pages.forEach((s) => (s.length = 0));
   $("samples").replaceChildren();
   $("charts").replaceChildren();
+  for (const field of answers) field.value = "";
   back(0);
 };
 $("revise").onclick = () => back(10);
 function back(i) {
+  $("sharing").open = false;
+  summaryLines = [];
+  $("message").value = "";
+  $("copyStatus").textContent = copyHint;
   $("results").hidden = true;
   $("play").hidden = false;
   pos = i;
@@ -223,6 +234,101 @@ function aggregate(all, task) {
     (_, i) => all.reduce((sum, a) => sum + a[task][i], 0) / all.length,
   );
 }
+const traits = [
+  ["sex", "Recorded sex", ["Female", "Male"]],
+  ["hand", "Handedness", ["Right", "Left"]],
+  ["age", "Age range", ["18–24", "25–44", "45+"]],
+  [
+    "education",
+    "Education",
+    ["Elementary", "Middle school", "High school", "Postsecondary"],
+  ],
+];
+const answers = traits.map(([key, title, names]) => {
+  const label = document.createElement("label"),
+    field = document.createElement("select");
+  label.textContent = key === "hand" ? "Usual writing hand" : title;
+  field.autocomplete = "off";
+  field.id = "answer-" + key;
+  field.add(new Option("Skip", ""));
+  for (const name of names) field.add(new Option(name));
+  if (key === "hand") field.add(new Option("Both"));
+  label.append(field);
+  $("answers").append(label);
+  return field;
+});
+let summaryLines = [];
+const copyHint = $("copyStatus").textContent;
+function prepareMessage(scores, n) {
+  const tools = new Set(
+    pages
+      .slice(0, n)
+      .flat()
+      .map((stroke) => inputTypes.get(stroke)),
+  );
+  const input = tools.size === 1 ? [...tools][0] : "mixed";
+  summaryLines = [
+    "Inkling · C4 + F5 · " + (n === 12 ? "0–9 + N k" : "0–9") + " · " + input,
+    "Model scores (%)",
+  ];
+  for (const [key, title, names] of traits) {
+    const row = (label, values) =>
+      label +
+      " (" +
+      names.join("/") +
+      ") " +
+      Array.from(values, (v) => (v * 100).toFixed(1)).join("/");
+    if (key === "education" && scores.baseline) {
+      summaryLines.push(
+        row("Education 0–9", scores.baseline),
+        row("Education 0–9 + N k", scores.education),
+      );
+    } else summaryLines.push(row(title, scores[key]));
+  }
+  updateMessage();
+}
+function sizeMessage() {
+  if (!$("sharing").open) return;
+  $("message").style.height = "auto";
+  $("message").style.height = $("message").scrollHeight + 2 + "px";
+}
+function updateMessage() {
+  const actual = answers.flatMap((field, i) =>
+    field.value ? [traits[i][1] + " — " + field.value] : [],
+  );
+  $("message").value = [
+    ...summaryLines,
+    ...(actual.length ? ["", "Self-reported", ...actual] : []),
+  ].join("\n");
+  $("copyStatus").textContent = copyHint;
+  sizeMessage();
+}
+$("answers").onchange = updateMessage;
+$("sharing").ontoggle = () => {
+  if ($("sharing").open) {
+    sizeMessage();
+    $("sharing").scrollIntoView({ block: "start" });
+  }
+};
+window.addEventListener("resize", sizeMessage);
+$("copy").onclick = async () => {
+  const preview = $("message"),
+    text = preview.value;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (text === preview.value)
+      $("copyStatus").textContent =
+        "Copied. Paste it into a message when you’re ready.";
+  } catch {
+    if (text !== preview.value) return;
+    preview.focus();
+    preview.select();
+    preview.setSelectionRange(0, text.length);
+    $("copyStatus").textContent =
+      "Copy the selected preview manually, then paste it into your message.";
+  }
+};
+
 function chart(title, names, now, before) {
   const box = document.createElement("article");
   const heading = document.createElement("h2");
@@ -290,16 +396,16 @@ async function results(n) {
       ...pages.slice(0, n).map((_, i) => preview(i)),
     );
     $("charts").replaceChildren(
-      chart("Recorded sex", ["Female", "Male"], scores.sex),
-      chart("Handedness", ["Right", "Left"], scores.hand),
-      chart("Age range", ["18–24", "25–44", "45+"], scores.age),
-      chart(
-        "Education",
-        ["Elementary", "Middle school", "High school", "Postsecondary"],
-        scores.education,
-        scores.baseline,
+      ...traits.map(([key, title, names]) =>
+        chart(
+          title,
+          names,
+          scores[key],
+          key === "education" ? scores.baseline : null,
+        ),
       ),
     );
+    prepareMessage(scores, n);
     $("revise").textContent = n === 10 ? "Try the letters →" : "Edit samples";
     $("play").hidden = true;
     $("results").hidden = false;

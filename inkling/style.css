@@ -544,3 +544,112 @@ aside {
   font-size: 14px;
   line-height: 1.45;
 }
+#sharing {
+  scroll-margin-top: 12px;
+  margin-top: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#sharing summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 16px 20px;
+  color: var(--blue);
+}
+#sharing summary::-webkit-details-marker {
+  display: none;
+}
+#sharing summary::after {
+  content: "";
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#sharing[open] summary::after {
+  transform: rotate(225deg);
+}
+.share-body {
+  padding: 0 20px 18px;
+  font-size: 15px;
+}
+#answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+#sharing label {
+  font-size: 14px;
+  font-weight: 600;
+}
+#sharing select,
+#message {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  line-height: 1.4;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  padding: 10px;
+  background: white;
+  color: var(--ink);
+}
+#sharing select {
+  appearance: none;
+  padding-right: 32px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--blue) 50%),
+    linear-gradient(135deg, var(--blue) 50%, transparent 50%);
+  background-position:
+    right 18px center,
+    right 12px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  min-height: 44px;
+}
+#message {
+  background: var(--paper);
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+  resize: vertical;
+  min-height: 9em;
+}
+#copy {
+  width: 100%;
+  margin: 14px 0 8px;
+  font-size: 16px;
+}
+#copyStatus {
+  font-size: 14px;
+  color: var(--muted);
+}
+#sharing :focus-visible {
+  outline: 3px solid #ed945e;
+  outline-offset: 3px;
+}
+@media (max-width: 530px) {
+  #answers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .share-body {
+    padding: 0 15px 15px;
+  }
+  #sharing summary {
+    padding: 15px;
+  }
+  #message {
+    font-size: 16px;
+  }
+}

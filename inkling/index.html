@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · A handwriting experiment</title>
-<link rel="stylesheet" href="./style.css?v=nk12">
+<link rel="stylesheet" href="./style.css?v=copy1">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs?v=nk12"></script>
+<script type="module" src="./app.mjs?v=copy1"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
@@ -42,6 +42,17 @@
 <div id="charts"></div>
 <p class="caution">These are model scores for categories in the training data. They can reflect how you drew on this screen and cannot establish your identity or schooling.</p>
 <p class="caution"><a href="./research.html" target="_blank" rel="noopener noreferrer">How accurate is Inkling? Read the research ↗</a></p>
+<details id="sharing">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></svg>Copy data</summary>
+<div class="share-body">
+<p>Add any answers you’re comfortable sharing, or skip them all. The preview includes all four model scores. Your drawings stay here.</p>
+<div id="answers"></div>
+<label class="preview-label" for="message">Message preview</label>
+<textarea id="message" readonly spellcheck="false" autocomplete="off"></textarea>
+<button class="primary" id="copy">Copy to clipboard</button>
+<p id="copyStatus" role="status">Nothing is sent automatically. Paste the text into a message to share it.</p>
+</div>
+</details>
 <div class="buttons"><button id="restart">Start over</button><button class="primary" id="revise">Try the letters</button></div>
 </section>
 <p role="alert" id="error" hidden></p>
