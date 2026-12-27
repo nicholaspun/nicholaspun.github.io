@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Research findings · Inkling</title>
+    <meta
+      name="description"
+      content="How Inkling evolved from recognizing digits on paper to studying the shape, path and rhythm of handwriting on a phone."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css?v=nk12" />
+    <link rel="stylesheet" href="./research.css" />
+    <script type="module" src="./research.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><svg viewBox="0 0 56 36" aria-hidden="true">
+          <path
+            d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"
+          /></svg
+        >Inkling</a
+      ><a class="try" href="./">Try it yourself <span>↗</span></a>
+    </header>
+    <main>
+      <div class="lead">
+        <div>
+          <div class="eyebrow"><b></b> Research findings</div>
+          <h1>What can <em>ten digits</em> tell&nbsp;us?</h1>
+          <p>
+            We asked a model to learn about the person behind the numbers. Then
+            we checked what happened when the same person drew them with a
+            different finger.
+          </p>
+        </div>
+        <figure class="dots">
+          <figcaption aria-live="polite">
+            <strong id="changed">95</strong> of 251 people
+            <span id="fingerLabel">got a different age estimate.</span>
+          </figcaption>
+          <svg id="people" viewBox="0 0 350 126" aria-hidden="true"></svg>
+          <div
+            class="switch"
+            role="group"
+            aria-label="Compare index finger and thumb"
+            hidden
+          >
+            <button aria-pressed="true" data-finger="age">Age</button>
+            <button aria-pressed="false" data-finger="sex">Recorded sex</button>
+            <button aria-pressed="false" data-finger="hand">Handedness</button>
+          </div>
+          <p class="note">
+            Each dot represents one writer. Orange marks a change in the model’s
+            top choice between index finger and thumb.
+          </p>
+        </figure>
+      </div>
+      <nav aria-label="Research sections">
+        <a href="#findings">Phone results</a><a href="#timeline">Timeline</a
+        ><a href="#model">Inside the model</a><a href="#letters">N and k</a
+        ><a href="#data">Data &amp; limits</a>
+      </nav>
+
+      <section id="findings">
+        <div class="eyebrow"><b></b> 01 / Phone results</div>
+        <h2>Handedness was easiest to predict.</h2>
+        <p>
+          We selected two sets of 0–9 for each of 251 adults in the
+          <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
+            >Numeral Gestures study</a
+          >, one drawn with an index finger and one with a thumb. We replayed
+          all 502 sets in a browser, scoring each writer only with models
+          trained on other people.
+        </p>
+        <figure class="bars">
+          <figcaption>
+            <span>Balanced accuracy</span
+            ><span class="note"><i></i> Random guessing</span>
+          </figcaption>
+          <div class="measure">
+            <span>Handedness</span>
+            <div
+              class="track"
+              style="--level: 80.1%; --chance: 50%"
+              aria-hidden="true"
+            ></div>
+            <strong>80.1%</strong>
+          </div>
+          <div class="measure">
+            <span>Recorded sex</span>
+            <div
+              class="track"
+              style="--level: 65.3%; --chance: 50%"
+              aria-hidden="true"
+            ></div>
+            <strong>65.3%</strong>
+          </div>
+          <div class="measure">
+            <span>Age range</span>
+            <div
+              class="track"
+              style="--level: 55.3%; --chance: 33.33%"
+              aria-hidden="true"
+            ></div>
+            <strong>55.3%</strong>
+          </div>
+          <p class="note">
+            Random guessing averages 50% for two choices and 33.3% for three age
+            ranges. These figures describe groups of writers. The bars you see
+            after drawing are scores for your individual sample.
+          </p>
+        </figure>
+        <p>
+          Balanced accuracy gives each category equal weight. Inkling matched
+          91.2% of right-handed samples and 69.0% of left-handed samples. The
+          average of those two rates is 80.1%. Only 29 people in the study were
+          left-handed.
+        </p>
+        <details>
+          <summary>See how often each group was recognized</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Study label</th>
+                <th scope="col">Matched samples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Right-handed</th>
+                <td>91.2%</td>
+              </tr>
+              <tr>
+                <th scope="row">Left-handed</th>
+                <td>69.0%</td>
+              </tr>
+              <tr>
+                <th scope="row">Female</th>
+                <td>69.1%</td>
+              </tr>
+              <tr>
+                <th scope="row">Male</th>
+                <td>61.4%</td>
+              </tr>
+              <tr>
+                <th scope="row">18–24 years</th>
+                <td>63.4%</td>
+              </tr>
+              <tr>
+                <th scope="row">25–44 years</th>
+                <td>31.8%</td>
+              </tr>
+              <tr>
+                <th scope="row">45 years and older</th>
+                <td>70.7%</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            The middle age range was particularly difficult. The model matched
+            fewer than a third of the samples from people aged 25–44.
+          </p>
+        </details>
+      </section>
+
+      <section id="timeline">
+        <div class="eyebrow"><b></b> 02 / Model timeline</div>
+        <h2>From paper to <em>motion.</em></h2>
+        <p>
+          We started by asking whether a single handwritten digit carried a
+          useful clue. The turning point came when we tried a model trained on
+          paper with a different group of people writing on phones.
+        </p>
+        <ol class="story">
+          <li>
+            <time datetime="2026-12-24">24 Dec 2026</time>
+            <div>
+              <h3>Start with a single digit</h3>
+              <p>
+                A small convolutional network recognized the digit itself about
+                99% of the time. Predicting the writer’s education category from
+                one digit was harder. The first model trained on two traits
+                reached 45% on paper. When we shuffled the writers’ labels
+                before training, education fell to the 25% chance level.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-24">24 Dec 2026</time>
+            <div>
+              <h3>Give the model a whole set</h3>
+              <p>
+                We kept that model fixed and averaged its predictions across ten
+                different digits. Education accuracy rose from 45.0% to 56.2% on
+                the same 2,000 validation writers. That’s why the experiment
+                starts with all ten digits.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-24">24 Dec 2026</time>
+            <div>
+              <h3>Learn what to combine</h3>
+              <p>
+                We tried attention, a Transformer and a small network that
+                processes each digit separately. The simpler network had the
+                lowest average validation loss in a nine-run comparison. We kept
+                its approach of learning features for each character, then
+                averaging them.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Try the alphabet</h3>
+              <p>
+                We trained on 68 symbols and looked for letters that added
+                information to the digits. Among letters also used in English,
+                uppercase N and lowercase k came first. They became the two
+                optional prompts in Inkling.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Move from paper to a screen</h3>
+              <p>
+                On phone drawings, the paper model’s original gender classifier
+                picked “male” for 487 of 502 samples. Against the phone study’s
+                recorded sex labels, it scored 49.7% balanced accuracy. Both the
+                writing surface and the population changed, and the studies used
+                different labels for sex and gender. We retired that classifier
+                from the demo.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Keep the movement</h3>
+              <p>
+                In a parallel study, we trained on phone recordings and
+                separated the finished shape, the path of the finger and its
+                rhythm. Combining all three gave us the phone model used today.
+                Education stayed separate because the phone recordings had no
+                schooling labels.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Find out what breaks</h3>
+              <p>
+                Adding one simulated pause of 40–120 milliseconds to each digit
+                cut balanced accuracy for age from 53.87% to 43.35%. Training
+                with pauses recovered about half that loss. On the original
+                recordings, handedness fell by two points, though that
+                difference could be due to chance. We kept the original model.
+              </p>
+              <details>
+                <summary>
+                  Why these numbers differ from the browser results
+                </summary>
+                <p>
+                  The pause experiment averaged balanced accuracy across
+                  individual training runs. The browser averages model scores
+                  before picking a category and draws the image with a different
+                  renderer. Both tests used the same writers.
+                </p>
+                <p>
+                  We also tried 96 settings for the layers that combine the
+                  three inputs. Across 5,760 training fits, the selected
+                  settings tied the original at 66.79% mean balanced accuracy
+                  across the three tasks, rounded to two decimals.
+                </p>
+              </details>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="model">
+        <div class="eyebrow"><b></b> 03 / Inside the model</div>
+        <h2>One seven, <em>three views.</em></h2>
+        <p>
+          Each digit takes three routes through Inkling. Explore this example to
+          see what each route keeps.
+        </p>
+        <figure class="diagram">
+          <div
+            class="switch"
+            role="group"
+            aria-label="Inspect a model input"
+            hidden
+          >
+            <button aria-pressed="true" data-view="image">Shape</button>
+            <button aria-pressed="false" data-view="path">Path</button>
+            <button aria-pressed="false" data-view="time">Rhythm</button>
+          </div>
+          <div class="example">
+            <canvas
+              id="example"
+              width="600"
+              height="460"
+              aria-label="Illustrative handwritten seven"
+            ></canvas>
+            <div aria-live="polite">
+              <span class="tag" id="kind">Image · 28 × 28 pixels</span>
+              <h3 id="viewTitle">What did you draw?</h3>
+              <p id="viewText">
+                The image network sees the finished digit. It can see the
+                crossbar on this seven, but the image alone cannot tell us when
+                the writer added it.
+              </p>
+            </div>
+          </div>
+          <div class="flow">
+            <div class="inputs">
+              <span>Shape</span><span>Path</span><span>Rhythm</span>
+            </div>
+            <svg
+              viewBox="0 0 300 26"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M50 0V6 Q50 13 57 13H243 Q250 13 250 6V0 M150 0V25" />
+            </svg>
+            <div class="join">Average the three views equally</div>
+            <svg
+              viewBox="0 0 300 26"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M150 0V26" />
+            </svg>
+            <div class="outputs">
+              <span>Handedness</span><span>Recorded sex</span
+              ><span>Age range</span>
+            </div>
+          </div>
+          <figcaption class="note">
+            The phone model combines features across all ten digits within each
+            route before mixing the three routes. The separate education model
+            uses only images of the digits and any letters.
+          </figcaption>
+        </figure>
+        <details>
+          <summary>Architecture and evaluation details</summary>
+          <p>
+            Each convolutional encoder produces 128 numbers per digit. For the
+            phone model (C4), a shared network transforms these features. We
+            average across digits within each route, align the three resulting
+            vectors, then average them. Three classifiers read that shared
+            result.
+          </p>
+          <p>
+            We divided writers into five groups. For each group we trained three
+            models with different random seeds using the other four groups. Our
+            browser evaluation averages the three predictions for each held-out
+            writer. For a new visitor, Inkling averages all 15. The education
+            estimate averages three image models (F5).
+          </p>
+        </details>
+      </section>
+
+      <section id="letters">
+        <div class="eyebrow"><b></b> 04 / The optional letters</div>
+        <h2>Why <em>N</em> and <em>k?</em></h2>
+        <p>
+          We started with 0–9 and tried 46 uppercase and lowercase letters from
+          the English alphabet. At each step, we kept the letter that most
+          reduced the combined prediction loss for gender and education across
+          nine models. N came first. With N included, k came next.
+        </p>
+        <figure class="curve">
+          <div class="readout">
+            <div>
+              <span class="tag">Education on paper</span>
+              <h3 id="promptTitle">10 digits + 2 letters</h3>
+            </div>
+            <strong id="accuracy">61.9%</strong>
+          </div>
+          <div id="plot" hidden>
+            <svg viewBox="0 0 400 145" aria-hidden="true"></svg>
+            <label for="length"
+              >Extra letters <output id="amount" for="length">2</output></label
+            >
+            <input
+              type="range"
+              id="length"
+              min="0"
+              max="20"
+              step="1"
+              value="1"
+            />
+            <div class="ticks">
+              <span>Digits only</span><span>21 letters</span>
+            </div>
+            <p id="sequence"></p>
+          </div>
+          <figcaption class="note">
+            Accuracy rose from 58.9% with the ten digits to 61.9% with N and k.
+            With 21 letters it reached 71.4%. The demo keeps the shorter prompt.
+            Only education changes when you add letters.
+          </figcaption>
+        </figure>
+        <p>
+          These 1,200 writers also helped us choose the letters. The gain may be
+          smaller for new writers.
+          <strong
+            >We don’t know how accurate the education estimate is on a
+            touchscreen.</strong
+          >
+        </p>
+      </section>
+
+      <section id="data">
+        <div class="eyebrow"><b></b> 05 / Data &amp; limits</div>
+        <h2>How to read your scores</h2>
+        <p>
+          An 80% score shows how strongly the model favored a category. It
+          doesn’t guarantee an 80% chance of being right. How often it gets that
+          category right can vary with the device, the writer and the way they
+          draw. Try the same digits with a different finger to see which scores
+          move.
+        </p>
+        <div class="sources">
+          <div>
+            <h3>
+              <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
+                >Numeral Gestures ↗</a
+              >
+            </h3>
+            <p>
+              Philip Corr and colleagues recorded digits on an iPhone 6. We used
+              19,998 gestures from 251 adults who completed all ten digits with
+              both fingers. The recorded sex field has two categories and cannot
+              establish gender identity.
+            </p>
+          </div>
+          <div>
+            <h3><a href="https://github.com/mtutar/MFHD">MFHD ↗</a></h3>
+            <p>
+              Mehmet Tutar and Serdar Çiftçi collected paper handwriting from
+              20,000 people. We used 16,000 for training, 800 to select
+              checkpoints and 1,200 for letter comparisons. The final 2,000 test
+              writers remain unused.
+            </p>
+          </div>
+        </div>
+        <p>
+          The results are exploratory. We repeatedly used the same validation
+          groups to compare models. We haven’t established how well they work
+          with a mouse, a stylus or a new population. Please don’t use these
+          estimates to make decisions about people.
+        </p>
+      </section>
+      <footer>
+        <a class="try" href="./">Try Inkling <span>↗</span></a>
+        <p>Drawings stay in your browser.</p>
+      </footer>
+    </main>
+  </body>
+</html>
