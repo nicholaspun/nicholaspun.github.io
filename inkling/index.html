@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · A handwriting experiment</title>
-<link rel="stylesheet" href="./style.css?v=copy1">
+<link rel="stylesheet" href="./style.css?v=pair1">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs?v=copy1"></script>
+<script type="module" src="./app.mjs?v=pair1"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
@@ -19,9 +19,10 @@
 <h1>What does your<br><em>handwriting</em> say?</h1>
 <p class="summary">Write the digits 0–9, then try two letters. Explore what shape and rhythm suggest about age, handedness, recorded sex and education.</p>
 <p class="caution">For curiosity only. Use your finger for the closest match to the study.</p>
+<p class="caution" id="paired" hidden></p>
 <div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">2 optional letters</span></div>
 <div id="strip" aria-label="Your samples"></div>
-<p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h12v9H4zM6 8V6a4 4 0 1 1 8 0v2M10 11v3"/></svg>Your drawings stay in this tab.</p>
+<p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h12v9H4zM6 8V6a4 4 0 1 1 8 0v2M10 11v3"/></svg>Inkling never uploads your drawings.</p>
 </div>
 <div class="paper">
 <div class="prompt"><h2 id="prompt" aria-live="polite">Draw <strong>0</strong></h2><button id="undo" class="plain" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4 3 9l5 5M4 9h8q6 0 5 7"/></svg>Undo</button></div>
@@ -42,11 +43,45 @@
 <div id="charts"></div>
 <p class="caution">These are model scores for categories in the training data. They can reflect how you drew on this screen and cannot establish your identity or schooling.</p>
 <p class="caution"><a href="./research.html" target="_blank" rel="noopener noreferrer">How accurate is Inkling? Read the research ↗</a></p>
-<details id="sharing">
+<details class="share-panel" name="exports" id="study">
+<summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4"/></svg>Export research data</summary>
+<div class="share-body">
+<p>Help improve Inkling by sharing a file privately with the researcher. Inkling never uploads it.</p>
+<div class="pairing">
+<label for="pairCode">Your pairing code</label>
+<div class="pair-row">
+<input id="pairCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="pairHint pairStatus" maxlength="32">
+<button type="button" id="copyPair">Copy link</button>
+</div>
+<p id="pairHint">Trying a mouse and a touchscreen? Copy the link to your other device or type this code there. Draw the same characters and send both files. The link carries only the code. Use a different code for each person.</p>
+<p id="pairStatus" role="status"></p>
+<input id="pairLink" readonly aria-label="Pairing link" hidden>
+</div>
+<p><b>About you</b> · Optional</p>
+<p class="caution">Skip any question. Only selected answers go in the file.</p>
+<div id="studyAnswers"></div>
+<label for="tool">What did you draw with?</label>
+<select id="tool" autocomplete="off">
+<option value="">Skip</option>
+<option>Mouse</option><option>Trackpad</option><option>Index finger</option><option>Thumb</option><option>Other finger</option><option>Stylus</option><option>Mixed or other</option>
+</select>
+<div class="file-note">
+<b id="fileInfo"></b>
+<p>The file includes your pairing code, drawings, stroke paths and timing, input method, canvas size, scores and selected answers. Handwriting can be identifying.</p>
+</div>
+<label class="permission"><input type="checkbox" autocomplete="off" id="consent"><span>I agree that the Inkling researcher may pair the files I send and use them to train and evaluate handwriting models.</span></label>
+<div class="export-actions">
+<button class="primary" id="downloadStudy" disabled>Download JSON</button>
+<button id="shareStudy" hidden disabled>Share file</button>
+</div>
+<p id="fileStatus" role="status"></p>
+</div>
+</details>
+<details class="share-panel" name="exports" id="sharing">
 <summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></svg>Copy data</summary>
 <div class="share-body">
-<p>Add any answers you’re comfortable sharing, or skip them all. The preview includes all four model scores. Your drawings stay here.</p>
-<div id="answers"></div>
+<p>Add any answers you’re comfortable sharing, or skip them all. The preview includes all four model scores. This text excludes your drawings.</p>
+<div id="copyAnswers"><div id="answers"></div></div>
 <label class="preview-label" for="message">Message preview</label>
 <textarea id="message" readonly spellcheck="false" autocomplete="off"></textarea>
 <button class="primary" id="copy">Copy to clipboard</button>
@@ -64,7 +99,7 @@
 <p>The phone study included adults and recorded sex, age range and handedness. The sex labels do not measure gender identity. The study had only 29 left-handed writers. A mouse, stylus or different touchscreen may produce different results.</p>
 <p>Three F5 image models score education using the digits and any optional letters. N and k came first in an exploratory letter selection. We lack touchscreen education labels, so we cannot check this score on phones.</p>
 <p>These categories do not describe everyone. The percentages are model outputs, not verified probabilities about you. Don’t use them to make decisions about people.</p>
-<p>There are no accounts, analytics or drawing uploads. Refresh to erase your samples. Your browser downloads the model files from the site.</p>
+<p>There are no accounts, analytics or drawing uploads. You can export a research file on the results screen. Only share it if you want your handwriting used for training and evaluation. Refresh clears this tab’s samples. Your browser downloads the model files from the site.</p>
 <p><a href="./research.html" target="_blank" rel="noopener noreferrer">Research findings and model timeline ↗</a></p>
 <p class="citation">Research demo based on <a href="https://arxiv.org/abs/2612.07856" target="_blank" rel="noopener noreferrer">MFHD by Mehmet Tutar and Serdar Ciftci</a>. Inspired by <a href="https://numbers.hitorikoubou.com/" target="_blank" rel="noopener noreferrer">Number Tells</a>.</p>
 </dialog>

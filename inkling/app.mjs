@@ -1,3 +1,4 @@
+import { setupStudy } from "./study.mjs?v=pair1";
 import { network, motion } from "./network.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -5,7 +6,7 @@ const pad = $("pad"),
   ctx = pad.getContext("2d"),
   symbols = "0123456789Nk";
 const pages = Array.from(symbols, () => []);
-const inputTypes = new WeakMap();
+const strokeInfo = new WeakMap();
 let pos = 0,
   active = null,
   pending = false,
@@ -167,10 +168,13 @@ pad.onpointerdown = (e) => {
   active = e.pointerId;
   pad.setPointerCapture(active);
   const stroke = [point(e)];
-  inputTypes.set(
-    stroke,
-    e.pointerType === "mouse" ? "mouse/trackpad" : e.pointerType || "unknown",
-  );
+  const bounds = pad.getBoundingClientRect();
+  strokeInfo.set(stroke, {
+    pointer:
+      e.pointerType === "mouse" ? "mouse/trackpad" : e.pointerType || "unknown",
+    canvas_css_px: [bounds.width, bounds.height],
+    canvas_px: [pad.width, pad.height],
+  });
   pages[pos].push(stroke);
   updateButtons();
 };
@@ -219,6 +223,7 @@ $("restart").onclick = () => {
 };
 $("revise").onclick = () => back(10);
 function back(i) {
+  study.reset(i === 0);
   $("sharing").open = false;
   summaryLines = [];
   $("message").value = "";
@@ -257,16 +262,24 @@ const answers = traits.map(([key, title, names]) => {
   $("answers").append(label);
   return field;
 });
+const study = setupStudy({ traits, answers, strokeInfo });
 let summaryLines = [];
 const copyHint = $("copyStatus").textContent;
-function prepareMessage(scores, n) {
+function prepareMessage(scores, n, samples) {
   const tools = new Set(
     pages
       .slice(0, n)
       .flat()
-      .map((stroke) => inputTypes.get(stroke)),
+      .map((stroke) => strokeInfo.get(stroke).pointer),
   );
   const input = tools.size === 1 ? [...tools][0] : "mixed";
+  study.prepare({
+    drawings: pages.slice(0, n),
+    samples,
+    scores,
+    input,
+    symbols: symbols.slice(0, n),
+  });
   summaryLines = [
     "Inkling · C4 + F5 · " + (n === 12 ? "0–9 + N k" : "0–9") + " · " + input,
     "Model scores (%)",
@@ -354,8 +367,7 @@ function chart(title, names, now, before) {
   return box;
 }
 // Only held-out folds participate in the separate offline validation replay.
-function predict(drawings, fold = null) {
-  const samples = drawings.map(pixels);
+function predict(drawings, fold = null, samples = drawings.map(pixels)) {
   const digits = samples.slice(0, 10);
   const visual = models.visual.map((m) => digits.map(m.visual));
   const paths = drawings.slice(0, 10).map(motion);
@@ -387,7 +399,9 @@ async function results(n) {
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(resolve)),
     );
-    const scores = predict(pages.slice(0, n));
+    const drawings = pages.slice(0, n);
+    const samples = drawings.map(pixels);
+    const scores = predict(drawings, null, samples);
     $("description").textContent =
       n === 12
         ? "Only education uses N and k. Changes show percentage points (pp) from your digits alone."
@@ -405,7 +419,7 @@ async function results(n) {
         ),
       ),
     );
-    prepareMessage(scores, n);
+    prepareMessage(scores, n, samples);
     $("revise").textContent = n === 10 ? "Try the letters →" : "Edit samples";
     $("play").hidden = true;
     $("results").hidden = false;
