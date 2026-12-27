@@ -17,7 +17,9 @@ function options(key, show) {
         item.setAttribute("aria-pressed", String(item === btn));
       show(btn.dataset[key]);
     });
-  show(btns[0].dataset[key]);
+  show(
+    btns.find((b) => b.getAttribute("aria-pressed") === "true").dataset[key],
+  );
   btns[0].parentElement.hidden = false;
 }
 // Counts only. Dot placement does not track individuals across tasks.
@@ -63,7 +65,7 @@ const seven = [
     [0.72, 0.45, 0.76],
   ],
 ];
-const { C2b: rhythm } = motion(seven);
+const { C1b: cartesian, C2b: rhythm, polar } = motion(seven);
 const canvas = $("example"),
   ctx = canvas.getContext("2d");
 const views = {
@@ -73,9 +75,9 @@ const views = {
     "The image network sees the finished digit. It can see the crossbar on this seven, but the image alone cannot tell us when the writer added it.",
   ],
   path: [
-    "Path · direction and distance",
-    "Which stroke came first?",
-    "Follow the dots from light to dark. The network tracks the direction and length of each step. It starts fresh after each lift. Here the writer added the crossbar last.",
+    "Polar coordinates · r and θ",
+    "Which way did you move?",
+    "The orange arrow shows one step. Its angle θ tells you the direction, clockwise from the right. Its length r tells you how far the finger moved.",
   ],
   time: [
     "Rhythm · 32 time shares",
@@ -93,40 +95,244 @@ function draw(c, size, color, width) {
     c.stroke();
   }
 }
+const points = seven.flat();
+const point = $("point");
+point.max = points.length;
+point.addEventListener("input", () => {
+  selectedPoint[architecture] = point.valueAsNumber;
+  display("path");
+});
+let architecture = "e12p";
+const selectedPoint = { e12p: 8, c4: 14 };
+const cartesianText = [
+  "Cartesian coordinates · x and y",
+  "Where was the finger?",
+  "C4 places 32 points at equal distances along the ink. The orange guides show one point’s position relative to the center of the drawing.",
+];
+function cartesianExample() {
+  const i = point.valueAsNumber - 1;
+  const [x, y, , lift] = cartesian.subarray(i * 4, i * 4 + 4);
+  $("pointCount").textContent = "Bin " + (i + 1) + " / 32";
+  $("direction").textContent = "x = " + x.toFixed(3);
+  $("distance").textContent = "y = " + y.toFixed(3);
+  $("stepHint").textContent = lift
+    ? "This bin includes the lift before the crossbar. The gap contributes no distance."
+    : "Both coordinates use the longer side as one unit. Try bin 27 to find the lift.";
+  point.setAttribute(
+    "aria-valuetext",
+    "Bin " +
+      (i + 1) +
+      " of 32, x " +
+      x.toFixed(3) +
+      ", y " +
+      y.toFixed(3) +
+      (lift ? ", lift" : ""),
+  );
+  canvas.setAttribute(
+    "aria-label",
+    "Cartesian positions on a seven. " + point.getAttribute("aria-valuetext"),
+  );
+  ctx.save();
+  ctx.translate(300, 230);
+  const scale = 374;
+  ctx.strokeStyle = "#c3c4bb";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-234, 0);
+  ctx.lineTo(234, 0);
+  ctx.moveTo(0, -204);
+  ctx.lineTo(0, 204);
+  ctx.stroke();
+  ctx.fillStyle = "#565854";
+  ctx.font = "26px sans-serif";
+  ctx.fillText("+x", 239, 8);
+  ctx.fillText("+y", 10, 212);
+  for (let j = 0; j < 32; j++) {
+    ctx.fillStyle = j <= i ? blue : "#b4bae1";
+    ctx.beginPath();
+    ctx.arc(
+      cartesian[j * 4] * scale,
+      cartesian[j * 4 + 1] * scale,
+      7,
+      0,
+      2 * Math.PI,
+    );
+    ctx.fill();
+  }
+  ctx.strokeStyle = orange;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(x * scale, 0);
+  ctx.lineTo(x * scale, y * scale);
+  ctx.lineTo(0, y * scale);
+  ctx.stroke();
+  ctx.fillStyle = orange;
+  ctx.beginPath();
+  ctx.arc(x * scale, y * scale, 11, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function polarExample() {
+  const i = point.valueAsNumber - 1;
+  const [cx, sy, r, start] = polar.subarray(4 * i, 4 * i + 4);
+  const theta = Math.atan2(sy, cx);
+  const degrees = (360 + Math.round((theta * 180) / Math.PI)) % 360;
+  const step = start ? "Stroke start" : r === 0 ? "Pause" : degrees + "°";
+  $("pointCount").textContent = "Point " + (i + 1) + " / " + points.length;
+  $("direction").textContent = r ? "θ = " + step : step;
+  $("distance").textContent = "r = " + r.toFixed(3);
+  point.setAttribute(
+    "aria-valuetext",
+    "Point " +
+      (i + 1) +
+      " of " +
+      points.length +
+      ", " +
+      step +
+      ", length " +
+      r.toFixed(3),
+  );
+  $("stepHint").textContent = start
+    ? i
+      ? "The finger lifted. The crossbar begins here, so the step resets."
+      : "The first stroke starts here. There is no previous step."
+    : !r
+      ? "The finger paused. Time passes without a change in position."
+      : "The radius is a fraction of the drawing’s longer side. Try point 13 to see the pen lift.";
+  ctx.save();
+  ctx.translate(4, 10);
+  const scale = 435;
+  draw(ctx, scale, "#dddeda", 12);
+  // Use the same four motion channels as the model. Stroke starts never connect.
+  for (let j = 0; j < points.length; j++) {
+    const [x, y] = points[j].map((v) => v * scale);
+    const starts = polar[j * 4 + 3];
+    if (!starts && j <= i) {
+      const [px, py] = points[j - 1].map((v) => v * scale);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = j === i ? orange : blue;
+      ctx.lineWidth = j === i ? 14 : 9;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, starts ? 10 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = j <= i ? blue : "#a7a99f";
+    ctx.fill();
+  }
+  const [x, y] = points[i].map((v) => v * scale);
+  ctx.translate(x, y);
+  ctx.fillStyle = orange;
+  ctx.strokeStyle = orange;
+  if (r) {
+    ctx.rotate(theta);
+    ctx.beginPath();
+    ctx.moveTo(7, 0);
+    ctx.lineTo(-18, 15);
+    ctx.lineTo(-18, -15);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, 2 * Math.PI);
+    ctx.lineWidth = 6;
+    ctx.stroke();
+  }
+  ctx.restore();
+  // Compass with screen coordinates (+y points down). Show the same angle at a fixed scale.
+  ctx.save();
+  ctx.translate(473, 229);
+  ctx.strokeStyle = "#d1d2ca";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 84, 0, 2 * Math.PI);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-84, 0);
+  ctx.lineTo(84, 0);
+  ctx.moveTo(0, -84);
+  ctx.lineTo(0, 84);
+  ctx.stroke();
+  ctx.fillStyle = "#62645f";
+  ctx.font = "24px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("0°", 105, 8);
+  ctx.fillText("90°", 0, 113);
+  if (r) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 39, 0, theta < 0 ? theta + Math.PI * 2 : theta);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = blue;
+    ctx.stroke();
+    ctx.rotate(theta);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(73, 0);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = orange;
+    ctx.stroke();
+    ctx.fillStyle = orange;
+    ctx.beginPath();
+    ctx.moveTo(86, 0);
+    ctx.lineTo(64, -12);
+    ctx.lineTo(64, 12);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = blue;
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  canvas.setAttribute(
+    "aria-label",
+    "A seven with a crossbar. " + point.getAttribute("aria-valuetext"),
+  );
+}
+
 function display(key) {
+  const isCartesian = key === "path" && architecture === "c4";
+  const info = isCartesian ? cartesianText : views[key];
   [
     $("kind").textContent,
     $("viewTitle").textContent,
     $("viewText").textContent,
-  ] = views[key];
-  document
-    .querySelectorAll(".inputs span")
-    .forEach((s, j) =>
-      s.classList.toggle("selected", Object.keys(views)[j] === key),
-    );
-  canvas.setAttribute("aria-label", views[key][2]);
+  ] = info;
+  $("steps").hidden = key !== "path";
+  $("exampleNote").textContent = isCartesian
+    ? "The dots mark the midpoint of each bin. The center is (0, 0). Moving right increases x and moving down increases y."
+    : key === "path"
+      ? "The blue line follows the first stroke and then the crossbar. The dial shows direction. Moving the slider changes which of the 16 recorded points you see."
+      : key === "time"
+        ? "The same two strokes are divided into 32 equal lengths. A pause increases the time share of the bin where it happened."
+        : "The image encoder receives a grayscale raster of the finished mark. Each pixel records how much ink covers it.";
+  canvas.setAttribute("aria-label", info[2]);
   ctx.clearRect(0, 0, 600, 460);
   if (key === "image") {
     const pixels = document.createElement("canvas");
     pixels.width = pixels.height = 28;
-    draw(pixels.getContext("2d"), 28, blue, 2);
+    // Match the site’s 18-pixel centerline span and 4x supersampling.
+    const ink = document.createElement("canvas");
+    ink.width = ink.height = 112;
+    const brush = ink.getContext("2d");
+    const xs = points.map((p) => p[0]),
+      ys = points.map((p) => p[1]);
+    const mid = (v) => (Math.max(...v) + Math.min(...v)) / 2;
+    const span = (v) => Math.max(...v) - Math.min(...v);
+    const size = 72 / Math.max(span(xs), span(ys));
+    brush.translate(56 - mid(xs) * size, 56 - mid(ys) * size);
+    draw(brush, size, blue, 8);
+    const raster = pixels.getContext("2d");
+    raster.imageSmoothingQuality = "high";
+    raster.drawImage(ink, 0, 0, 28, 28);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(pixels, 90, 20, 420, 420);
   } else if (key === "path") {
-    ctx.save();
-    ctx.translate(90, 20);
-    draw(ctx, 420, "#dadff6", 10);
-    const points = seven.flat();
-    for (const [j, [px, py]] of points.entries()) {
-      const x = px * 420,
-        y = py * 420;
-      ctx.beginPath();
-      ctx.arc(x, y, 8, 0, 2 * Math.PI);
-      ctx.fillStyle =
-        "hsl(231,62%," + (78 - (j * 46) / (points.length - 1)) + "%)";
-      ctx.fill();
-    }
-    ctx.restore();
+    if (isCartesian) cartesianExample();
+    else polarExample();
   } else {
     const values = Array.from({ length: 32 }, (_, j) => rhythm[4 * j + 2]);
     const peak = Math.max(...values);
@@ -142,6 +348,41 @@ function display(key) {
   }
 }
 options("view", display);
+const architectureButtons = [
+  ...document.querySelectorAll("[data-architecture]"),
+];
+function chooseArchitecture(name) {
+  architecture = name;
+  for (const b of architectureButtons)
+    b.setAttribute("aria-pressed", String(b.dataset.architecture === name));
+  for (const item of document.querySelectorAll("[data-for]"))
+    item.hidden = item.dataset.for !== name;
+  const c4 = name === "c4";
+  document.querySelector('[data-view="path"]').textContent = c4
+    ? "Cartesian path"
+    : "Polar motion";
+  point.max = c4 ? 32 : points.length;
+  point.value = selectedPoint[name];
+  display(
+    document.querySelector('[data-view][aria-pressed="true"]').dataset.view,
+  );
+}
+for (const button of architectureButtons) {
+  button.addEventListener("click", () => {
+    const name = button.dataset.architecture;
+    chooseArchitecture(name);
+    if (location.protocol.startsWith("http"))
+      history.replaceState(null, "", "#model-" + name);
+  });
+}
+function fromAnchor() {
+  if (location.hash === "#model-c4") chooseArchitecture("c4");
+  else if (location.hash === "#model-e12p" || location.hash === "#model")
+    chooseArchitecture("e12p");
+}
+window.addEventListener("hashchange", fromAnchor);
+fromAnchor();
+$("architectureChoice").hidden = false;
 
 // Correct classifications among 1,200 comparison writers. No single-letter trial.
 const letters = "NkEfVcDUJStBalGrKmipC";

@@ -15,8 +15,8 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=nk12" />
-    <link rel="stylesheet" href="./research.css" />
-    <script type="module" src="./research.mjs?v=e12p1"></script>
+    <link rel="stylesheet" href="./research.css?v=views2" />
+    <script type="module" src="./research.mjs?v=views2"></script>
   </head>
   <body>
     <header>
@@ -361,12 +361,22 @@
       </section>
 
       <section id="model">
-        <div class="eyebrow"><b></b> 03 / Inside the model</div>
+        <span id="model-c4" class="model-anchor"></span
+        ><span id="model-e12p" class="model-anchor"></span>
+        <div class="eyebrow"><b></b> 03 / Inside the models</div>
         <h2>One seven, <em>three views.</em></h2>
         <p>
-          Each digit takes three routes through Inkling. Explore this example to
-          see what each route keeps.
+          Imagine drawing a seven, lifting your finger and adding a crossbar.
+          Both models see the finished shape and where you slowed down. Switch
+          models to see how each represents your path.
         </p>
+        <div id="architectureChoice" hidden>
+          <strong>Architecture</strong>
+          <div class="switch" role="group" aria-label="Choose a model diagram">
+            <button aria-pressed="true" data-architecture="e12p">E12-P</button>
+            <button aria-pressed="false" data-architecture="c4">C4</button>
+          </div>
+        </div>
         <figure class="diagram">
           <div
             class="switch"
@@ -374,8 +384,8 @@
             aria-label="Inspect a model input"
             hidden
           >
-            <button aria-pressed="true" data-view="image">Shape</button>
-            <button aria-pressed="false" data-view="path">Path</button>
+            <button aria-pressed="false" data-view="image">Shape</button>
+            <button aria-pressed="true" data-view="path">Polar motion</button>
             <button aria-pressed="false" data-view="time">Rhythm</button>
           </div>
           <div class="example">
@@ -385,62 +395,319 @@
               height="460"
               aria-label="Illustrative handwritten seven"
             ></canvas>
-            <div aria-live="polite">
-              <span class="tag" id="kind">Image · 28 × 28 pixels</span>
-              <h3 id="viewTitle">What did you draw?</h3>
-              <p id="viewText">
-                The image network sees the finished digit. It can see the
-                crossbar on this seven, but the image alone cannot tell us when
-                the writer added it.
-              </p>
+            <div>
+              <div aria-live="polite">
+                <span class="tag" id="kind">Polar coordinates</span>
+                <h3 id="viewTitle">Which way did you move?</h3>
+                <p id="viewText">
+                  Each step starts at the last point in the same stroke. The
+                  angle θ gives its direction and the radius r gives its length.
+                </p>
+              </div>
+              <div id="steps" hidden>
+                <div class="step-label">
+                  <label for="point">Trace the seven</label
+                  ><output id="pointCount" for="point"></output>
+                </div>
+                <input
+                  id="point"
+                  type="range"
+                  min="1"
+                  max="16"
+                  step="1"
+                  value="8"
+                  autocomplete="off"
+                  aria-describedby="stepHint"
+                />
+                <div class="step-stats" aria-live="polite">
+                  <span id="direction"></span><span id="distance"></span>
+                </div>
+                <p class="note" id="stepHint">
+                  Move to point 13 to see the crossbar start after a lift.
+                </p>
+              </div>
             </div>
           </div>
-          <div class="flow">
-            <div class="inputs">
-              <span>Shape</span><span>Path</span><span>Rhythm</span>
-            </div>
-            <svg
-              viewBox="0 0 300 26"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M50 0V6 Q50 13 57 13H243 Q250 13 250 6V0 M150 0V25" />
-            </svg>
-            <div class="join">Mix the views per digit and across digits</div>
-            <svg
-              viewBox="0 0 300 26"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M150 0V26" />
-            </svg>
-            <div class="outputs">
-              <span>Handedness</span><span>Recorded sex</span
-              ><span>Age range</span>
-            </div>
-          </div>
-          <figcaption class="note">
-            Each estimate gets its own blend of the two ways of combining the
-            same three views. The separate education model uses only images of
-            the digits and any letters.
+          <figcaption class="note" id="exampleNote">
+            This example has two strokes and 16 recorded points. The blue trace
+            shows their order. A new stroke has no incoming step, so the model
+            never draws a line through the air.
           </figcaption>
         </figure>
-        <details>
-          <summary>Architecture and evaluation details</summary>
+        <div aria-live="polite">
+          <h3 class="architecture-title" data-for="e12p">
+            E12-P combines the clues twice
+          </h3>
+          <h3 class="architecture-title" data-for="c4" hidden>
+            C4 combines the clues once
+          </h3>
+        </div>
+        <p data-for="e12p">
+          Three encoders turn each digit into three lists of 128 numbers. E12-P
+          combines these lists in two different orders. Each task learns its own
+          blend of the two results.
+        </p>
+        <p data-for="c4" hidden>
+          Each encoder produces 128 numbers per digit. C4 keeps shape, position
+          and rhythm apart until it has summarized all ten digits. It then
+          averages the three summaries and sends the result to every task.
+        </p>
+        <figure
+          class="architecture c4"
+          data-for="c4"
+          aria-labelledby="c4Heading"
+          hidden
+        >
+          <div class="stage" id="c4Heading">C4 · 01 / Shared encoders</div>
+          <div class="encoders">
+            <div>
+              <strong>Shape</strong><span>28 × 28 pixels</span
+              ><small>2D CNN</small>
+            </div>
+            <div>
+              <strong>Cartesian path</strong><span>32 positions + lifts</span
+              ><small>1D CNN</small>
+            </div>
+            <div>
+              <strong>Rhythm</strong><span>32 time shares</span
+              ><small>1D CNN</small>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M49 0V20 M150 0V20 M251 0V20" />
+          </svg>
+          <div class="stage">02 / Pool digits within each view</div>
+          <div class="encoders c4-pools">
+            <div>
+              <strong>10 shapes</strong><span>Pool + align</span
+              ><small>128 features</small>
+            </div>
+            <div>
+              <strong>10 paths</strong><span>Pool + align</span
+              ><small>128 features</small>
+            </div>
+            <div>
+              <strong>10 rhythms</strong><span>Pool + align</span
+              ><small>128 features</small>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M49 0V6 Q49 10 53 10H247 Q251 10 251 6V0 M150 0V20" />
+          </svg>
+          <div class="tensor">Equal mean · 128 features</div>
+          <p class="pool-note">
+            <b>Late fusion.</b> Each view contributes one third of the final
+            vector. The same pooling layers process all three views. Each view
+            has its own alignment layer.
+          </p>
+          <div class="stage">03 / One vector, three heads</div>
+          <div class="encoders">
+            <div><strong>Recorded sex</strong><span>2 scores</span></div>
+            <div><strong>Age range</strong><span>3 scores</span></div>
+            <div><strong>Handedness</strong><span>2 scores</span></div>
+          </div>
+          <figcaption class="note">
+            Every task sees the same blend. Each classifier learns its own way
+            to read those 128 features. In E12-P the tasks can also choose how
+            much to use the early fusion path.
+          </figcaption>
+        </figure>
+        <figure
+          class="architecture"
+          data-for="e12p"
+          aria-labelledby="encoderHeading"
+        >
+          <div class="stage" id="encoderHeading">
+            E12-P · 01 / Shared encoders
+          </div>
+          <div class="encoders">
+            <div>
+              <strong>Shape</strong><span>28 × 28 pixels</span
+              ><small>2D CNN</small>
+            </div>
+            <div>
+              <strong>Polar motion</strong><span>Steps + stroke starts</span
+              ><small>1D CNN</small>
+            </div>
+            <div>
+              <strong>Rhythm</strong><span>32 time shares</span
+              ><small>1D CNN</small>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M49 0V6 Q49 10 53 10H247 Q251 10 251 6V0 M150 0V20" />
+          </svg>
+          <div class="tensor">10 digits × 3 views × 128 features</div>
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M150 0V10 M74 20V14 Q74 10 78 10H222 Q226 10 226 14V20" />
+          </svg>
+          <div class="stage">02 / Two fusion paths</div>
+          <div class="paths">
+            <div class="early">
+              <strong>Early fusion</strong>
+              <span>Combine views first</span>
+              <ol>
+                <li>
+                  For each digit, attention compares its shape, motion and
+                  rhythm.
+                </li>
+                <li>Pool the ten mixed digits into one vector.</li>
+              </ol>
+              <small>128 features</small>
+            </div>
+            <div class="late">
+              <strong>Late fusion</strong>
+              <span>Combine digits first</span>
+              <ol>
+                <li>Pool the ten digits separately for each view.</li>
+                <li>Align the three vectors, then average them.</li>
+              </ol>
+              <small>128 features</small>
+            </div>
+          </div>
+          <p class="pool-note">
+            <b>Shared pooling.</b> Both paths use the same learned layers to
+            transform the digits, average them and refine the result.
+          </p>
+          <div class="stage">03 / A blend for each task</div>
+          <div class="gate-key">
+            <span>Early fusion</span><span>Late fusion</span>
+          </div>
+          <div class="gate">
+            <strong>Recorded sex<small>2 scores</small></strong>
+            <div><span style="width: 46.2%">46.2%</span><span>53.8%</span></div>
+          </div>
+          <div class="gate">
+            <strong>Age range<small>3 scores</small></strong>
+            <div><span style="width: 45.9%">45.9%</span><span>54.1%</span></div>
+          </div>
+          <div class="gate">
+            <strong>Handedness<small>2 scores</small></strong>
+            <div><span style="width: 56.1%">56.1%</span><span>43.9%</span></div>
+          </div>
+          <figcaption class="note">
+            Each bar shows the average blend across 15 trained models.
+            Handedness gives more weight to features combined within a digit.
+            These weights stay fixed while you draw. Accuracy is measured
+            separately in the phone results above.
+          </figcaption>
+        </figure>
+        <details class="layers">
+          <summary>Inside the three convolutional encoders</summary>
           <p>
-            Each convolutional encoder produces 128 numbers per digit. In one
-            path, attention lets each view use the other two before averaging
-            over the ten digits. In the second, E12-P averages over digits
-            within each view, aligns the three vectors and averages them. Each
-            classifier learns one weight to blend the two paths. The weights
-            stay fixed when you draw.
+            <b>Shape.</b> Three 3 × 3 convolutions produce 16, 32 and 64
+            channels. Each uses ReLU and 2 × 2 max pooling. The image shrinks
+            from 28 × 28 to 14 × 14, then 7 × 7 and 3 × 3. A linear layer maps
+            the 576 remaining values to 128, followed by ReLU.
+          </p>
+          <p data-for="c4" hidden>
+            <b>Cartesian path.</b> C4 centers the drawing and divides distances
+            by its longer side. It follows the ink for 32 equal lengths,
+            sampling the midpoint of each. Its four channels contain twice the
+            centered x and y positions, a zero timing channel and a count of
+            lifts in the bin. Travel between strokes adds no length.
+          </p>
+          <p data-for="e12p">
+            <b>Polar motion.</b> For two consecutive points in the same stroke,
+            subtract their positions to get Δx and Δy. Divide by the drawing’s
+            longer side to normalize scale. The distance is r = √(Δx² + Δy²).
+            The angle θ starts at the right and increases clockwise because
+            screen y increases downward.
+          </p>
+          <p data-for="e12p">
+            The four input channels are cos θ, sin θ, log(1 + 60r) and a
+            stroke-start flag. The first two are Δx/r and Δy/r. Using both keeps
+            directions on either side of 0° close together. If r is zero, both
+            direction channels are zero. The flag distinguishes a new stroke
+            from a pause.
           </p>
           <p>
-            We divided writers into five groups. For each group we trained three
-            models with different random seeds using the other four groups. Our
-            browser evaluation averages the three predictions for each held-out
-            writer. For a new visitor, Inkling averages all 15. The education
-            estimate averages three image models (F5).
+            <b>Rhythm.</b> Split the ink path into 32 equal lengths and measure
+            the fraction of contact time in each. Pauses count. Time between
+            strokes drops out. Only the timing channel is active, with log(1 +
+            30 × time share) as its input.
+          </p>
+          <p>
+            <b>Two separate motion CNNs.</b>
+            <span data-for="e12p"
+              >Polar motion keeps the original event count. Rhythm has 32
+              positions.</span
+            ><span data-for="c4" hidden
+              >Both Cartesian position and rhythm use 32 bins.</span
+            >
+            Each network applies three width-5 convolutions with 24, 32 and 48
+            channels and ReLU. Four ordered quarter averages and one global
+            maximum per channel give 240 values. A linear projection, layer
+            normalization and ReLU produce 128 features. Each encoder has its
+            own weights, frozen during fusion training.
+          </p>
+        </details>
+        <details class="layers">
+          <summary>Fusion, shared pooling and task heads</summary>
+          <p data-for="e12p">
+            <b>Early fusion.</b> Start with three normalized vectors per digit.
+            Add a learned label for each view, then project to queries, keys and
+            values. Four attention heads, each 24 features wide, compare the
+            three views of that digit. Average the three query outputs, project
+            the result from 96 to 128 features, add the mean of the original
+            views and normalize.
+          </p>
+          <p>
+            <b>Shared pooling (ReLU+NL).</b> Each digit goes through two
+            residual blocks. Each block normalizes its input, expands 128
+            features to 256, applies ReLU, projects back to 128 and adds the
+            input. Average the ten results. A final residual block uses 128 → 32
+            → 128 features with ReLU in the middle.
+          </p>
+          <p>
+            <b>Late fusion.</b> Use that same pooling network once per view.
+            Three separate linear layers align the pooled vectors. Normalize
+            each one and take their mean.
+          </p>
+          <p data-for="e12p">
+            <b>Task heads.</b> Normalize both paths. Each task learns a single
+            number passed through a sigmoid to give a weight w. Its input is w ×
+            early + (1 − w) × late. A linear layer and softmax turn that vector
+            into two recorded-sex scores, three age scores or two handedness
+            scores.
+          </p>
+          <p data-for="c4" hidden>
+            <b>Task heads.</b> Three linear classifiers read the same average.
+            Each applies softmax to its own outputs, giving two recorded-sex
+            scores, three age scores and two handedness scores.
+          </p>
+          <p>
+            <b>Ensemble.</b> We divided writers into five groups and trained
+            three models per split using different random seeds. For each
+            held-out writer we averaged the three probability vectors from
+            models trained without that writer. For a new visitor we average all
+            15 probability vectors per task.
+          </p>
+        </details>
+        <details class="layers">
+          <summary>Where does the F5 education estimate fit?</summary>
+          <p>
+            <b>F5</b> scores education separately. It reuses the image encoder
+            weights, with its own pooling and classification layers. The ten
+            digits give a baseline. Adding N and k lets F5 pool all twelve
+            images. Three image models contribute to each education estimate,
+            whichever motion model you choose.
           </p>
         </details>
       </section>

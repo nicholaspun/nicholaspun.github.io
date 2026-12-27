@@ -341,49 +341,310 @@ time {
 .example p {
   font-size: 16px;
 }
-.flow {
+.step-label,
+.step-stats,
+.gate-key {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#steps {
+  margin-top: 18px;
+  font-size: 14px;
+}
+.step-label label {
+  font-weight: 600;
+}
+#pointCount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#point {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.step-stats {
+  color: var(--rust);
+  font:
+    600 15px/1.4 ui-monospace,
+    monospace;
+}
+#stepHint {
+  font-size: 14px;
+  min-height: 3.2em;
+  margin: 8px 0 0;
+}
+.diagram .example {
+  padding-bottom: 6px;
+}
+#exampleNote {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  max-width: none;
+}
+.architecture-title {
+  margin-top: 42px;
+  font-size: clamp(27px, 3.6vw, 38px);
+}
+.architecture {
+  --late: #fbe5d6;
+  --early: #edf0ff;
+}
+.stage {
+  font:
+    600 12px/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+  color: var(--muted);
   text-align: center;
-  font-weight: 560;
+  margin: 0 0 16px;
 }
-.flow svg {
-  height: 24px;
-  stroke: #919bd6;
-  stroke-width: 1.2;
-}
-.inputs,
-.outputs {
+.encoders,
+.paths {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: clamp(6px, 1.6vw, 18px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
 }
-.inputs span,
-.outputs span,
-.join {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 9px 4px;
-  background: #f2f3fa;
+.encoders > div,
+.paths > div {
+  border-radius: 14px;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.encoders > div {
+  background: #f7f6f1;
+  border: 1px solid #e6e4dc;
+}
+.encoders strong,
+.paths strong {
+  font:
+    normal clamp(20px, 2.2vw, 27px)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.encoders span {
   font-size: 15px;
-  border-radius: 9px;
+  color: var(--muted);
+  margin-bottom: auto;
 }
-.inputs span.selected {
+.architecture small {
+  font:
+    600 13px/1.4 ui-monospace,
+    monospace;
+}
+.encoders small {
+  margin-top: 4px;
+  color: var(--blue);
+}
+.architecture svg {
+  height: 32px;
+  stroke: #939ac5;
+  stroke-width: 1.5;
+  fill: none;
+}
+.architecture path {
+  vector-effect: non-scaling-stroke;
+}
+.tensor {
+  background: #232e6c;
+  color: white;
+  max-width: 460px;
+  margin: auto;
+  padding: 12px 3px;
+  border-radius: 10px;
+  font:
+    600 clamp(12px, 1.8vw, 16px)/1.4 ui-monospace,
+    monospace;
+  text-align: center;
+}
+.tensor + svg + .stage {
+  margin: 6px 0 12px;
+}
+.paths {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.paths > div {
+  padding: clamp(14px, 2.2vw, 24px);
+}
+.paths span {
+  font-weight: 600;
+  font-size: 15px;
+}
+.early {
+  background: var(--early);
+  color: #283baf;
+}
+.late {
+  background: #fff1e7;
+  color: #973909;
+}
+.paths ol {
+  margin: 8px 0 auto;
+  padding: 0 0 0 1.3em;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+  width: 100%;
+}
+.paths li + li {
+  margin-top: 9px;
+}
+.paths small {
+  border-top: 1px solid #0002;
+  margin-top: 10px;
+  padding-top: 12px;
+  width: 100%;
+}
+.architecture .pool-note {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 16px auto 24px;
+  text-align: center;
+  max-width: none;
+  padding: 0 2% 22px;
+  border-bottom: 1px solid var(--line);
+}
+.gate-key,
+.gate {
+  --label: clamp(114px, 17vw, 175px);
+}
+.gate-key {
+  margin-left: var(--label);
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 14px;
+}
+.gate-key span + span {
+  color: var(--rust);
+}
+.gate {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--label) 1fr;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.gate > div {
+  display: flex;
+  border-radius: 9px;
+  overflow: hidden;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.gate span {
+  padding: 9px 0;
   color: white;
   background: var(--blue);
 }
-.join {
-  background: #242e68;
-  color: white;
-  margin: auto;
-  width: 85%;
+.gate span + span {
+  flex: 1;
+  color: #823108;
+  background: var(--late);
 }
-.outputs {
-  background: #f5f4ee;
-  border-radius: 9px;
-  gap: 0;
+.architecture figcaption {
+  max-width: none;
 }
-.outputs span {
-  background: none;
+.layers {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.layers summary {
+  font-size: 17px;
+}
+.layers p {
+  max-width: 82ch;
+}
+@media (max-width: 685px) {
+  .encoders > div {
+    padding: 12px 4px;
+    border-radius: 9px;
+  }
+  .encoders strong {
+    font-size: 18px;
+  }
+  .encoders span {
+    font-size: 13px;
+  }
+  .paths ol {
+    font-size: 14px;
+  }
+  .gate,
+  .gate-key {
+    --label: 0px;
+  }
+  .gate {
+    display: block;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .gate > div {
+    margin-top: 4px;
+  }
+  .gate-key {
+    font-size: 13px;
+  }
+}
+@media (max-width: 500px) {
+  .paths > div {
+    padding: 14px 8px;
+  }
+  .paths ol {
+    list-style: none;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .paths span {
+    font-size: 13px;
+  }
+  .paths li + li::before {
+    content: "↓";
+    display: block;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .paths small {
+    font-size: 12px;
+  }
+  .paths strong {
+    font-size: 19px;
+  }
+  .encoders strong {
+    line-height: 1.3;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: normal;
+  }
+  .encoders span {
+    font-size: 12px;
+  }
+  .architecture {
+    padding: 18px 12px;
+  }
+  .architecture .pool-note {
+    font-size: 14px;
+  }
+  .architecture svg {
+    height: 24px;
+  }
+  .example p {
+    font-size: 15px;
+  }
 }
 .readout h3 {
   margin: 5px 0;
@@ -532,11 +793,6 @@ footer p {
     margin: 0 auto 18px;
     max-width: 275px;
   }
-  .inputs span,
-  .outputs span,
-  .join {
-    font-size: 13px;
-  }
   .readout {
     flex-wrap: wrap;
   }
@@ -552,5 +808,97 @@ footer p {
   }
   table {
     font-size: 14px;
+  }
+}
+#model {
+  position: relative;
+}
+.model-anchor {
+  position: absolute;
+  top: 0;
+}
+#architectureChoice:not([hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 0;
+  margin: 8px 0 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+#architectureChoice .switch {
+  background: #e6e8f5;
+  min-width: min(48%, 250px);
+}
+#architectureChoice .switch button {
+  min-height: 44px;
+  padding-inline: 10px;
+}
+#architectureChoice + .diagram {
+  margin-top: 16px;
+}
+#model button,
+#model input,
+#model summary {
+  scroll-margin-top: 90px;
+}
+.c4 .c4-pools > div {
+  background: #fff1e7;
+  border-color: #f5d7c2;
+}
+.c4 .c4-pools small {
+  color: #973909;
+}
+.c4 svg + .stage {
+  margin-top: 6px;
+}
+.c4 .c4-pools strong {
+  font-size: clamp(14px, 2.4vw, 21px);
+}
+@media (max-width: 500px) {
+  #architectureChoice strong {
+    font-size: 14px;
+  }
+  .c4 .c4-pools small {
+    font-size: 11px;
+  }
+  .c4 .c4-pools strong {
+    font-family: inherit;
+  }
+  .diagram .switch button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 365px) {
+  .c4 .encoders:last-of-type {
+    grid-template-columns: 1fr;
+  }
+  .c4 .encoders:last-of-type > div {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 9px 12px;
+  }
+  .c4 .encoders:last-of-type span {
+    margin: 0;
+  }
+}
+.gate strong small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-family: inherit;
+  font-weight: 400;
+}
+@media (max-width: 685px) {
+  .gate strong {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 }
