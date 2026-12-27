@@ -902,3 +902,24 @@ footer p {
     justify-content: space-between;
   }
 }
+.numeric th:not(:first-child),
+#comparison th:not(:first-child) {
+  text-align: right;
+}
+.architecture .styles {
+  margin-bottom: 14px;
+}
+@media (max-width: 520px) {
+  #architectureChoice .switch {
+    width: 100%;
+  }
+  #architectureChoice .switch button {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 4px;
+  }
+  .numeric,
+  #comparison {
+    font-size: 14px;
+  }
+}

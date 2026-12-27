@@ -14,9 +14,9 @@
       content="How Inkling evolved from recognizing digits on paper to studying the shape, path and rhythm of handwriting on a phone."
     />
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="./style.css?v=nk12" />
-    <link rel="stylesheet" href="./research.css?v=views2" />
-    <script type="module" src="./research.mjs?v=views2"></script>
+    <link rel="stylesheet" href="./style.css?v=six1" />
+    <link rel="stylesheet" href="./research.css?v=six1" />
+    <script type="module" src="./research.mjs?v=six1"></script>
   </head>
   <body>
     <header>
@@ -36,12 +36,13 @@
           <p>
             We asked a model to learn about the person behind the numbers. Then
             we checked what happened when the same person drew them with a
-            different finger.
+            different finger. Our latest models, M and M+, also learned from
+            stylus writing. We tested what happened when we added three letters.
           </p>
         </div>
         <figure class="dots">
           <figcaption aria-live="polite">
-            <strong id="changed">100</strong> of 251 people
+            <strong id="changed">96</strong> of 251 people
             <span id="fingerLabel">got a different age estimate.</span>
           </figcaption>
           <svg id="people" viewBox="0 0 350 126" aria-hidden="true"></svg>
@@ -56,14 +57,14 @@
             <button aria-pressed="false" data-finger="hand">Handedness</button>
           </div>
           <p class="note">
-            Each dot represents one writer scored by E12-P. Orange marks a
-            change in the model’s top choice between index finger and thumb.
+            Each dot represents one writer scored by M+. Orange marks a change
+            in the model’s top choice between index finger and thumb.
           </p>
         </figure>
       </div>
       <nav aria-label="Research sections">
-        <a href="#findings">Phone results</a><a href="#timeline">Timeline</a
-        ><a href="#model">Inside the model</a><a href="#letters">N and k</a
+        <a href="#findings">Results</a><a href="#timeline">Timeline</a
+        ><a href="#model">Inside the model</a><a href="#letters">D, f and U</a
         ><a href="#data">Data &amp; limits</a>
       </nav>
 
@@ -75,40 +76,40 @@
           <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
             >Numeral Gestures study</a
           >, one drawn with an index finger and one with a thumb. We replayed
-          all 502 sets with both models in a browser, scoring each writer only
-          with models trained on other people.
+          all 502 sets with all four models in a browser, scoring each writer
+          only with models trained on other people.
         </p>
         <figure class="bars">
           <figcaption>
-            <span>E12-P · Balanced accuracy</span
+            <span>M+ · Balanced accuracy</span
             ><span class="note"><i></i> Random guessing</span>
           </figcaption>
           <div class="measure">
             <span>Handedness</span>
             <div
               class="track"
-              style="--level: 82.4%; --chance: 50%"
+              style="--level: 79.9%; --chance: 50%"
               aria-hidden="true"
             ></div>
-            <strong>82.4%</strong>
+            <strong>79.9%</strong>
           </div>
           <div class="measure">
             <span>Recorded sex</span>
             <div
               class="track"
-              style="--level: 67.7%; --chance: 50%"
+              style="--level: 68.6%; --chance: 50%"
               aria-hidden="true"
             ></div>
-            <strong>67.7%</strong>
+            <strong>68.6%</strong>
           </div>
           <div class="measure">
             <span>Age range</span>
             <div
               class="track"
-              style="--level: 57.1%; --chance: 33.33%"
+              style="--level: 56.2%; --chance: 33.33%"
               aria-hidden="true"
             ></div>
-            <strong>57.1%</strong>
+            <strong>56.2%</strong>
           </div>
           <p class="note">
             Random guessing averages 50% for two choices and 33.3% for three age
@@ -117,16 +118,16 @@
           </p>
         </figure>
         <p>
-          Balanced accuracy gives each category equal weight. E12-P matched
-          92.3% of right-handed samples and 72.4% of left-handed samples. The
-          average of those two rates is 82.4%. Only 29 people in the study were
+          Balanced accuracy gives each category equal weight. M+ matched 94.4%
+          of right-handed samples and 65.5% of left-handed samples. The average
+          of those two rates is 79.9%. Only 29 people in the study were
           left-handed.
         </p>
-        <h3>Same drawings, two models</h3>
+        <h3>Same drawings, four models</h3>
         <p>
-          On these phone recordings, E12-P scored higher on all three tasks. The
-          biggest gain was for recorded sex. Switching fingers still changed the
-          age estimate for 100 people with E12-P, up from 95 with C4.
+          M and M+ had the highest recorded sex accuracy. E12-P led for age and
+          handedness. Changing fingers changed the top age estimate for 96
+          people with M+, 97 with M, 100 with E12-P and 95 with C4.
         </p>
         <table
           id="comparison"
@@ -137,6 +138,8 @@
               <th scope="col">Task</th>
               <th scope="col" style="text-align: right">C4</th>
               <th scope="col">E12-P</th>
+              <th scope="col">M</th>
+              <th scope="col">M+</th>
             </tr>
           </thead>
           <tbody>
@@ -144,26 +147,32 @@
               <th scope="row">Handedness</th>
               <td>80.1%</td>
               <td><strong>82.4%</strong></td>
+              <td>80.1%</td>
+              <td>79.9%</td>
             </tr>
             <tr>
               <th scope="row">Recorded sex</th>
               <td>65.3%</td>
-              <td><strong>67.7%</strong></td>
+              <td>67.7%</td>
+              <td><strong>68.6%</strong></td>
+              <td><strong>68.6%</strong></td>
             </tr>
             <tr>
               <th scope="row">Age range</th>
               <td>55.3%</td>
               <td><strong>57.1%</strong></td>
+              <td>56.2%</td>
+              <td>56.2%</td>
             </tr>
           </tbody>
         </table>
         <p>
-          After drawing, switch between E12-P and C4 above your scores to
-          compare the same sample. Both use F5 for education. The phone study
-          had no education labels.
+          Switch between all four on the same drawings. M+ adjusts how much
+          left-handed examples count during training. Education stays on F5.
+          Neither digital study has education labels.
         </p>
         <details>
-          <summary>See how often E12-P recognized each group</summary>
+          <summary>See how often M+ recognized each group</summary>
           <table>
             <thead>
               <tr>
@@ -174,31 +183,31 @@
             <tbody>
               <tr>
                 <th scope="row">Right-handed</th>
-                <td>92.3%</td>
+                <td>94.4%</td>
               </tr>
               <tr>
                 <th scope="row">Left-handed</th>
-                <td>72.4%</td>
+                <td>65.5%</td>
               </tr>
               <tr>
                 <th scope="row">Female</th>
-                <td>69.1%</td>
+                <td>66.0%</td>
               </tr>
               <tr>
                 <th scope="row">Male</th>
-                <td>66.3%</td>
+                <td>71.1%</td>
               </tr>
               <tr>
                 <th scope="row">18–24 years</th>
-                <td>65.2%</td>
+                <td>62.7%</td>
               </tr>
               <tr>
                 <th scope="row">25–44 years</th>
-                <td>34.5%</td>
+                <td>32.7%</td>
               </tr>
               <tr>
                 <th scope="row">45 years and older</th>
-                <td>71.6%</td>
+                <td>73.3%</td>
               </tr>
             </tbody>
           </table>
@@ -207,6 +216,67 @@
             about a third of the samples from people aged 25–44.
           </p>
         </details>
+        <h3 id="devices">What changed on a tablet?</h3>
+        <p>
+          We also ran a separate research comparison on 502 phone and 380 tablet
+          sets of digits. We averaged balanced accuracy across three tasks, then
+          gave both devices equal weight. The phone numbers here use the
+          research renderer. The table above uses Chrome.
+        </p>
+        <table class="numeric" aria-label="Research comparison on ten digits">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Phone</th>
+              <th>Tablet</th>
+              <th>Mean</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">C4</th>
+              <td>67.18%</td>
+              <td>58.08%</td>
+              <td>62.63%</td>
+            </tr>
+            <tr>
+              <th scope="row">E12-P</th>
+              <td><strong>69.32%</strong></td>
+              <td>54.79%</td>
+              <td>62.05%</td>
+            </tr>
+            <tr>
+              <th scope="row">M</th>
+              <td>68.84%</td>
+              <td>62.41%</td>
+              <td>65.63%</td>
+            </tr>
+            <tr>
+              <th scope="row">M+</th>
+              <td>68.71%</td>
+              <td><strong>62.93%</strong></td>
+              <td><strong>65.82%</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The gap between M+ and M was small. A 95% interval for the difference
+          ran from −0.94 to +1.24 percentage points. Only M and M+ trained on
+          other tablet writers. The tablet study used a gender label as a proxy
+          for recorded sex and covered two age bands instead of three. The two
+          groups had different writers, so these scores cannot isolate the
+          effect of the device.
+        </p>
+        <h3>Why M+ opens first</h3>
+        <p>
+          M+ called fewer right-handed samples left-handed. In the Chrome phone
+          replay, those errors fell from 31 for M to 25 for M+ out of 444. M+
+          recognized 38 of 58 left-handed samples, one fewer than M. On tablets,
+          false left calls fell from 87 to 46 out of 335. The cost was lower
+          recall for left-handed samples, from 48.9% to 40.0%. Just nine
+          left-handed writers contributed those 45 samples. Switch to M to see
+          how much the tradeoff changes your result.
+        </p>
       </section>
 
       <section id="timeline">
@@ -339,8 +409,8 @@
               <p>
                 Adding another view of the path, fine-tuning the encoders and
                 searching 24 training recipes gave no clear further gain. We
-                chose the original E12-P for this demo. We still need to check
-                it on new writers and devices.
+                chose the original E12-P for the first comparison. We still need
+                to check it on new writers and devices.
               </p>
             </div>
           </li>
@@ -349,11 +419,35 @@
             <div>
               <h3>Try both on the same handwriting</h3>
               <p>
-                We made E12-P the default and kept C4 in the results screen.
-                Switching changes how Inkling reads the same ten digits. It
-                keeps the drawing, its timing and the separate education model
-                fixed. A change in the top score shows where the models
+                We first made E12-P the default and kept C4 in the results
+                screen. Switching changes how Inkling reads the same ten digits.
+                It keeps the drawing, its timing and the separate education
+                model fixed. A change in the top score shows where the models
                 disagree.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Look for style across characters</h3>
+              <p>
+                We added a second view of shape, direction and rhythm. During
+                training we encouraged the style features of different
+                characters by the same writer to resemble each other. M keeps
+                the original features alongside these three learned views.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Change how mistakes count</h3>
+              <p>
+                We softened the extra weight for left-handed examples to make
+                M+. Both models adjust the strength of the final hand score
+                without changing which hand wins. We also added D, f and U,
+                keeping handedness on digits alone.
               </p>
             </div>
           </li>
@@ -361,19 +455,23 @@
       </section>
 
       <section id="model">
-        <span id="model-c4" class="model-anchor"></span
+        <span id="model-m" class="model-anchor"></span
+        ><span id="model-mplus" class="model-anchor"></span
+        ><span id="model-c4" class="model-anchor"></span
         ><span id="model-e12p" class="model-anchor"></span>
         <div class="eyebrow"><b></b> 03 / Inside the models</div>
         <h2>One seven, <em>three views.</em></h2>
         <p>
           Imagine drawing a seven, lifting your finger and adding a crossbar.
-          Both models see the finished shape and where you slowed down. Switch
-          models to see how each represents your path.
+          All four models see the finished shape and where you slowed down.
+          Switch models to see how each represents your path.
         </p>
         <div id="architectureChoice" hidden>
           <strong>Architecture</strong>
           <div class="switch" role="group" aria-label="Choose a model diagram">
-            <button aria-pressed="true" data-architecture="e12p">E12-P</button>
+            <button aria-pressed="true" data-architecture="mplus">M+</button>
+            <button aria-pressed="false" data-architecture="m">M</button>
+            <button aria-pressed="false" data-architecture="e12p">E12-P</button>
             <button aria-pressed="false" data-architecture="c4">C4</button>
           </div>
         </div>
@@ -435,14 +533,25 @@
           </figcaption>
         </figure>
         <div aria-live="polite">
-          <h3 class="architecture-title" data-for="e12p">
+          <h3 class="architecture-title" data-for="mplus">
+            M+ keeps six views of each character
+          </h3>
+          <h3 class="architecture-title" data-for="m" hidden>
+            M keeps six views of each character
+          </h3>
+          <h3 class="architecture-title" data-for="e12p" hidden>
             E12-P combines the clues twice
           </h3>
           <h3 class="architecture-title" data-for="c4" hidden>
             C4 combines the clues once
           </h3>
         </div>
-        <p data-for="e12p">
+        <p data-for="mplus m">
+          Three encoders each produce 128 numbers. Each vector takes two routes.
+          One keeps the original features and the other learns which patterns
+          tend to recur across a writer’s characters.
+        </p>
+        <p data-for="e12p" hidden>
           Three encoders turn each digit into three lists of 128 numbers. E12-P
           combines these lists in two different orders. Each task learns its own
           blend of the two results.
@@ -522,7 +631,111 @@
         </figure>
         <figure
           class="architecture"
+          data-for="mplus m"
+          aria-labelledby="styleHeading"
+        >
+          <div class="stage" id="styleHeading">
+            <span id="styleName">M+</span> · 01 / Shared encoders
+          </div>
+          <div class="encoders">
+            <div>
+              <strong>Shape</strong><span>28 × 28 pixels</span
+              ><small>2D CNN</small>
+            </div>
+            <div>
+              <strong>Polar motion</strong><span>Steps + stroke starts</span
+              ><small>1D CNN</small>
+            </div>
+            <div>
+              <strong>Rhythm</strong><span>32 time shares</span
+              ><small>1D CNN</small>
+            </div>
+          </div>
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M49 0V6 Q49 10 53 10H247 Q251 10 251 6V0 M150 0V20" />
+          </svg>
+          <div class="tensor">3 encoders × 128 features</div>
+          <div class="stage">
+            02 / Keep each original and learn a style projection
+          </div>
+          <div class="encoders styles">
+            <div><strong>Shape</strong><small>+ shape style</small></div>
+            <div><strong>Direction</strong><small>+ path style</small></div>
+            <div><strong>Rhythm</strong><small>+ rhythm style</small></div>
+          </div>
+          <div class="tensor">6 views × 128 features per character</div>
+          <svg
+            viewBox="0 0 300 20"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M150 0V10 M74 20V14 Q74 10 78 10H222 Q226 10 226 14V20" />
+          </svg>
+          <div class="stage">03 / Two fusion paths</div>
+          <div class="paths">
+            <div class="early">
+              <strong>Early fusion</strong>
+              <span>Combine views first</span>
+              <ol>
+                <li>Attention compares all six views of one character.</li>
+                <li>Pool the mixed characters into one vector.</li>
+              </ol>
+              <small>128 features</small>
+            </div>
+            <div class="late">
+              <strong>Late fusion</strong>
+              <span>Combine characters first</span>
+              <ol>
+                <li>Pool the characters separately for each view.</li>
+                <li>Align the six vectors, then average them.</li>
+              </ol>
+              <small>128 features</small>
+            </div>
+          </div>
+          <p class="pool-note">
+            <b>Shared pooling.</b> Both paths use the same learned layers to
+            transform the characters, average them and refine the result.
+          </p>
+          <div class="stage">04 / A blend for each task</div>
+          <div class="gate-key">
+            <span>Early fusion</span><span>Late fusion</span>
+          </div>
+          <div class="gate">
+            <strong>Recorded sex<small>Digits + letters</small></strong>
+            <div><span style="width: 46.1%">46.1%</span><span>53.9%</span></div>
+          </div>
+          <div class="gate">
+            <strong>Age range<small>Digits + letters</small></strong>
+            <div><span style="width: 45.8%">45.8%</span><span>54.2%</span></div>
+          </div>
+          <div class="gate">
+            <strong>Handedness<small>Digits only</small></strong>
+            <div><span style="width: 55.4%">55.4%</span><span>44.6%</span></div>
+          </div>
+          <figcaption class="note">
+            Each bar shows the average blend across 15 trained models.
+            Handedness gives more weight to features combined within a digit.
+            These weights stay fixed while you draw. Accuracy is measured
+            separately in the phone results above.
+          </figcaption>
+          <p class="pool-note" data-for="mplus">
+            <b>M5c + M6b (0.75) + M6a.</b> We raised inverse class frequency to
+            the power 0.75 for handedness. This reduced the extra weight for
+            rare examples.
+          </p>
+          <p class="pool-note" data-for="m" hidden>
+            <b>M5c + M6a.</b> We weighted each handedness class by its inverse
+            frequency, giving rare examples more influence.
+          </p>
+        </figure>
+        <figure
+          class="architecture"
           data-for="e12p"
+          hidden
           aria-labelledby="encoderHeading"
         >
           <div class="stage" id="encoderHeading">
@@ -623,14 +836,14 @@
             centered x and y positions, a zero timing channel and a count of
             lifts in the bin. Travel between strokes adds no length.
           </p>
-          <p data-for="e12p">
+          <p data-for="e12p m mplus">
             <b>Polar motion.</b> For two consecutive points in the same stroke,
             subtract their positions to get Δx and Δy. Divide by the drawing’s
             longer side to normalize scale. The distance is r = √(Δx² + Δy²).
             The angle θ starts at the right and increases clockwise because
             screen y increases downward.
           </p>
-          <p data-for="e12p">
+          <p data-for="e12p m mplus">
             The four input channels are cos θ, sin θ, log(1 + 60r) and a
             stroke-start flag. The first two are Δx/r and Δy/r. Using both keeps
             directions on either side of 0° close together. If r is zero, both
@@ -645,7 +858,7 @@
           </p>
           <p>
             <b>Two separate motion CNNs.</b>
-            <span data-for="e12p"
+            <span data-for="e12p m mplus"
               >Polar motion keeps the original event count. Rhythm has 32
               positions.</span
             ><span data-for="c4" hidden
@@ -655,32 +868,34 @@
             channels and ReLU. Four ordered quarter averages and one global
             maximum per channel give 240 values. A linear projection, layer
             normalization and ReLU produce 128 features. Each encoder has its
-            own weights, frozen during fusion training.
+            own weights. M and M+ fine-tune rhythm and fusion while keeping the
+            image and polar encoders frozen.
           </p>
         </details>
         <details class="layers">
           <summary>Fusion, shared pooling and task heads</summary>
-          <p data-for="e12p">
-            <b>Early fusion.</b> Start with three normalized vectors per digit.
-            Add a learned label for each view, then project to queries, keys and
-            values. Four attention heads, each 24 features wide, compare the
-            three views of that digit. Average the three query outputs, project
-            the result from 96 to 128 features, add the mean of the original
-            views and normalize.
+          <p data-for="e12p m mplus">
+            <b>Early fusion.</b> Start with three normalized vectors per digit
+            in E12-P. M and M+ add three style vectors using independent 128 ×
+            128 linear maps followed by normalization. Add a learned label for
+            each view, then project to queries, keys and values. Four attention
+            heads, each 24 features wide, compare all views of the character.
+            Average the query outputs, project the result from 96 to 128
+            features, add the mean of the original views and normalize.
           </p>
           <p>
-            <b>Shared pooling (ReLU+NL).</b> Each digit goes through two
+            <b>Shared pooling (ReLU+NL).</b> Each character goes through two
             residual blocks. Each block normalizes its input, expands 128
             features to 256, applies ReLU, projects back to 128 and adds the
-            input. Average the ten results. A final residual block uses 128 → 32
-            → 128 features with ReLU in the middle.
+            input. Average the results over the selected prompt. A final
+            residual block uses 128 → 32 → 128 features with ReLU in the middle.
           </p>
           <p>
-            <b>Late fusion.</b> Use that same pooling network once per view.
-            Three separate linear layers align the pooled vectors. Normalize
-            each one and take their mean.
+            <b>Late fusion.</b> Use that same pooling network once per view. One
+            linear layer per view aligns its pooled vector. Normalize each one
+            and take their mean.
           </p>
-          <p data-for="e12p">
+          <p data-for="e12p m mplus">
             <b>Task heads.</b> Normalize both paths. Each task learns a single
             number passed through a sigmoid to give a weight w. Its input is w ×
             early + (1 − w) × late. A linear layer and softmax turn that vector
@@ -699,22 +914,77 @@
             models trained without that writer. For a new visitor we average all
             15 probability vectors per task.
           </p>
+          <p data-for="m mplus">
+            <b>Handedness calibration.</b> M6a rescales the log odds of the
+            average left-hand score, with different positive slopes on either
+            side of 50%. A tie stays a tie. We fit these slopes to held-out
+            phone predictions. The calibration of the full ensemble on new
+            visitors remains untested.
+          </p>
         </details>
         <details class="layers">
           <summary>Where does the F5 education estimate fit?</summary>
           <p>
             <b>F5</b> scores education separately. It reuses the image encoder
             weights, with its own pooling and classification layers. The ten
-            digits give a baseline. Adding N and k lets F5 pool all twelve
-            images. Three image models contribute to each education estimate,
-            whichever motion model you choose.
+            digits give a baseline. F5 can also pool D and f, with an optional
+            U, for up to thirteen images. Three image models contribute to each
+            education estimate, whichever motion model you choose.
           </p>
         </details>
       </section>
 
       <section id="letters">
         <div class="eyebrow"><b></b> 04 / The optional letters</div>
-        <h2>Why <em>N</em> and <em>k?</em></h2>
+        <h2>Why <em>D, f and U?</em></h2>
+        <p>
+          Start with ten digits. D and f were a promising short pair among nine
+          tablet prompts. Adding U helped M+ when we kept handedness on digits
+          alone. M did slightly better without U. You can stop at either point.
+        </p>
+        <table class="numeric" aria-label="Optional letter comparison">
+          <thead>
+            <tr>
+              <th>Added</th>
+              <th>M</th>
+              <th>M+</th>
+              <th>F5 paper</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">None</th>
+              <td>62.41%</td>
+              <td>62.93%</td>
+              <td>59.50%</td>
+            </tr>
+            <tr>
+              <th scope="row">D f</th>
+              <td><strong>64.81%</strong></td>
+              <td>64.28%</td>
+              <td>61.88%</td>
+            </tr>
+            <tr>
+              <th scope="row">D f U</th>
+              <td>64.29%</td>
+              <td><strong>65.25%</strong></td>
+              <td><strong>63.38%</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">
+          M and M+ show average balanced accuracy across the three tablet tasks.
+          F5 shows education accuracy on 800 paper writers used for checkpoint
+          selection. The phone dataset contains digits only.
+        </p>
+        <h3>Should a capital U have a hook?</h3>
+        <p>
+          Write it your way. In 380 uppercase U traces, the pen returned down
+          the right side 216 times. In 64 of those, a foot extended right by at
+          least a tenth of the letter’s height. Both styles count. These are
+          estimates from pen movements.
+        </p>
+        <h3>Earlier experiment · N and k</h3>
         <p>
           We started with 0–9 and tried 46 uppercase and lowercase letters from
           the English alphabet. At each step, we kept the letter that most
@@ -749,8 +1019,8 @@
           </div>
           <figcaption class="note">
             Accuracy rose from 58.9% with the ten digits to 61.9% with N and k.
-            With 21 letters it reached 71.4%. The demo keeps the shorter prompt.
-            Only education changes when you add letters.
+            With 21 letters it reached 71.4%. This earlier sequence used the
+            image model alone.
           </figcaption>
         </figure>
         <p>
@@ -774,6 +1044,20 @@
           move.
         </p>
         <div class="sources">
+          <div>
+            <h3>
+              <a href="https://github.com/CognitiveModeling/DigiLeTs"
+                >DigiLeTs ↗</a
+              >
+            </h3>
+            <p>
+              The Cognitive Modeling group collected handwriting on a Wacom
+              tablet. We used 76 adults who each wrote every digit and English
+              letter in both cases five times. M and M+ trained on the digits
+              and N, f and D from the training folds. We evaluated U without
+              adding it to motion training.
+            </p>
+          </div>
           <div>
             <h3>
               <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
@@ -800,8 +1084,8 @@
         <p>
           The results are exploratory. We repeatedly used the same validation
           groups to compare models. We haven’t established how well they work
-          with a mouse, a stylus or a new population. Please don’t use these
-          estimates to make decisions about people.
+          with a mouse, a different tablet or a new population. Please don’t use
+          these estimates to make decisions about people.
         </p>
       </section>
       <footer>

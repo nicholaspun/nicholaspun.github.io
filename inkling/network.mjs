@@ -158,7 +158,9 @@ export function network(meta, buffer) {
     }
     function dense(x, name, relu = false) {
       const w = tensors[name + ".weight"],
-        out = tensors[name + ".bias"].slice();
+        out =
+          tensors[name + ".bias"]?.slice() ??
+          new Float32Array(w.length / x.length);
       let k = 0;
       for (let i = 0; i < out.length; i++) {
         let s = out[i];
@@ -261,7 +263,7 @@ export function network(meta, buffer) {
         ),
       );
       const attended = new Float32Array(96);
-      // Three queries per head. Average their outputs before the projection.
+      // One query per stream for each head. Average their outputs before the projection.
       for (const query of tokens) {
         for (let h = 0; h < 96; h += 24) {
           const weights = softmax(
@@ -272,49 +274,82 @@ export function network(meta, buffer) {
             }),
           );
           for (let j = h; j < h + 24; j++)
-            for (let i = 0; i < 3; i++)
-              attended[j] += (weights[i] * tokens[i][192 + j]) / 3;
+            for (let i = 0; i < views.length; i++)
+              attended[j] += (weights[i] * tokens[i][192 + j]) / views.length;
         }
       }
       const delta = dense(attended, "fusion.out");
       return norm(
-        delta.map((v, j) => v + (views[0][j] + views[1][j] + views[2][j]) / 3),
+        delta.map(
+          (v, j) =>
+            v + views.reduce((sum, row) => sum + row[j], 0) / views.length,
+        ),
       );
     }
+    const style = !!meta.calibration;
+    const dual = style || meta.architecture === "E12-P";
     function classify(visuals, paths) {
-      if (visuals.length !== 10 || paths.length !== 10)
-        throw Error("Ten digits required");
-      const dual = meta.architecture === "E12-P";
+      if (
+        visuals.length !== paths.length ||
+        !(style ? [10, 12, 13] : [10]).includes(paths.length)
+      )
+        throw Error("Unsupported motion prompt");
       const streams = [
         visuals,
         paths.map((p) => encode(dual ? p.polar : p.C1b, "C1b")),
         paths.map((p) => encode(p.C2b, "C2b")),
       ].map((stream) => stream.map((v) => norm(v)));
-      const z = new Float32Array(128);
-      streams.forEach((stream, i) => {
-        const pooled = pooledTokens(stream.map(transform));
-        const aligned = norm(dense(pooled, "fusion.align." + i));
-        for (let j = 0; j < 128; j++) z[j] += aligned[j] / 3;
-      });
-      let inputs = [z, z, z];
-      if (dual) {
-        const early = norm(
-          pooledTokens(
-            paths.map((_, d) => transform(fuse(streams.map((s) => s[d])))),
-          ),
-        );
-        const late = norm(z);
-        inputs = Array.from(tensors["fusion.offset"], (logit) => {
-          const weight = 1 / (1 + Math.exp(-logit));
-          return late.map((v, j) => v + weight * (early[j] - v));
-        });
+      if (style) {
+        for (const [i, name] of [
+          "style",
+          "motion_styles.0",
+          "motion_styles.1",
+        ].entries())
+          streams.push(streams[i].map((v) => norm(dense(v, name))));
       }
-      return {
-        sex: softmax(dense(inputs[0], "fusion.pool.heads.sex.1")),
-        age: softmax(dense(inputs[1], "fusion.age")),
-        hand: softmax(dense(inputs[2], "fusion.hand")),
-      };
+      // Token transforms are per character. Reuse them for both prompt lengths.
+      const tokens = streams.map((stream) => stream.map(transform));
+      const mixed = dual
+        ? paths.map((_, d) => transform(fuse(streams.map((s) => s[d]))))
+        : [];
+      function readout(n) {
+        const z = new Float32Array(128);
+        tokens.forEach((stream, i) => {
+          const pooled = pooledTokens(stream.slice(0, n));
+          const aligned = norm(dense(pooled, "fusion.align." + i));
+          for (let j = 0; j < 128; j++) z[j] += aligned[j] / streams.length;
+        });
+        let inputs = [z, z, z];
+        if (dual) {
+          const early = norm(pooledTokens(mixed.slice(0, n)));
+          const late = norm(z);
+          inputs = Array.from(tensors["fusion.offset"], (logit) => {
+            const weight = 1 / (1 + Math.exp(-logit));
+            return late.map((v, j) => v + weight * (early[j] - v));
+          });
+        }
+        return {
+          sex: softmax(dense(inputs[0], "fusion.pool.heads.sex.1")),
+          age: softmax(dense(inputs[1], "fusion.age")),
+          hand: softmax(dense(inputs[2], "fusion.hand")),
+        };
+      }
+      const result = readout(paths.length);
+      if (paths.length > 10) result.hand = readout(10).hand;
+      return result;
     }
-    return { ...meta.models[idx], classify };
+    return { ...meta.models[idx], classify, calibration: meta.calibration };
   });
+}
+
+// M6a acts once, on the ensemble mean. A zero intercept keeps the decision boundary fixed.
+export function calibratedHand(scores, calibration) {
+  if (!calibration) return scores;
+  const left = scores[1];
+  const p = Math.min(1 - 1e-12, Math.max(1e-12, left));
+  const slope = left <= 0.5 ? calibration.below : calibration.above;
+  const raw = 1 / (1 + Math.exp(-slope * (Math.log(p) - Math.log1p(-p))));
+  const q =
+    left > 0.5 ? Math.max(0.5 + Number.EPSILON / 2, raw) : Math.min(0.5, raw);
+  return [1 - q, q];
 }

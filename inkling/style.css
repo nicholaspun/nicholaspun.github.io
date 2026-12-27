@@ -181,7 +181,7 @@ a {
 #strip,
 #samples {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 5px;
 }
 #strip button,
@@ -200,7 +200,7 @@ a {
   background: transparent;
   color: #777970;
 }
-#strip button:nth-last-child(-n + 2) {
+#strip button:nth-last-child(-n + 3) {
   border-style: dashed;
 }
 #strip button[aria-current="true"] {
@@ -779,4 +779,9 @@ aside {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .model-toggle { width: 100%; }
+  .model-toggle button { min-width: 0; flex: 1; padding: 9px 4px; }
 }

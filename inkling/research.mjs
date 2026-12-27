@@ -1,4 +1,4 @@
-import { motion } from "./network.mjs?v=e12p1";
+import { motion } from "./network.mjs?v=six1";
 const $ = (id) => document.getElementById(id);
 const blue = "#354bc9",
   orange = "#dc642f";
@@ -24,9 +24,9 @@ function options(key, show) {
 }
 // Counts only. Dot placement does not track individuals across tasks.
 const differences = {
-  age: [100, "got a different age estimate."],
-  sex: [70, "got a different estimate for recorded sex."],
-  hand: [28, "got a different handedness estimate."],
+  age: [96, "got a different age estimate."],
+  sex: [64, "got a different estimate for recorded sex."],
+  hand: [19, "got a different handedness estimate."],
 };
 const dots = Array.from({ length: 251 }, (_, i) =>
   svg($("people"), "circle", {
@@ -102,8 +102,8 @@ point.addEventListener("input", () => {
   selectedPoint[architecture] = point.valueAsNumber;
   display("path");
 });
-let architecture = "e12p";
-const selectedPoint = { e12p: 8, c4: 14 };
+let architecture = "mplus";
+const selectedPoint = { mplus: 8, m: 8, e12p: 8, c4: 14 };
 const cartesianText = [
   "Cartesian coordinates · x and y",
   "Where was the finger?",
@@ -356,7 +356,17 @@ function chooseArchitecture(name) {
   for (const b of architectureButtons)
     b.setAttribute("aria-pressed", String(b.dataset.architecture === name));
   for (const item of document.querySelectorAll("[data-for]"))
-    item.hidden = item.dataset.for !== name;
+    item.hidden = !item.dataset.for.split(" ").includes(name);
+  if (name === "m" || name === "mplus") {
+    $("styleName").textContent = name === "m" ? "M" : "M+";
+    const gate = document.querySelector(
+      '.architecture[data-for~="m"] .gate:last-of-type',
+    );
+    const value = name === "m" ? 55.5 : 55.4;
+    const [early, late] = gate.querySelectorAll("span");
+    early.style.width = early.textContent = value + "%";
+    late.textContent = (100 - value).toFixed(1) + "%";
+  }
   const c4 = name === "c4";
   document.querySelector('[data-view="path"]').textContent = c4
     ? "Cartesian path"
@@ -377,8 +387,8 @@ for (const button of architectureButtons) {
 }
 function fromAnchor() {
   if (location.hash === "#model-c4") chooseArchitecture("c4");
-  else if (location.hash === "#model-e12p" || location.hash === "#model")
-    chooseArchitecture("e12p");
+  else if (location.hash === "#model-e12p") chooseArchitecture("e12p");
+  else chooseArchitecture(location.hash === "#model-m" ? "m" : "mplus");
 }
 window.addEventListener("hashchange", fromAnchor);
 fromAnchor();

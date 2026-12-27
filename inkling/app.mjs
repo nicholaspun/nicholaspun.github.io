@@ -1,18 +1,22 @@
-import { setupStudy } from "./study.mjs?v=e12p1";
-import { network, motion } from "./network.mjs?v=e12p1";
+import { setupStudy } from "./study.mjs?v=six1";
+import { network, motion, calibratedHand } from "./network.mjs?v=six1";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
-// Keep the selected 21 letters in order so each shorter prompt is a prefix.
+const standard = "0123456789DfU";
+const primary = "M+";
+const stems = { "M+": "mplus", M: "m", "E12-P": "e12p", C4: "temporal" };
+// The collection starts with the same prompt as the demo.
 const english = [
   ...new Set(
-    "0123456789NkEfVcDUJStBalGrKmipC" +
+    standard +
+      "NkEVcJStBalGrKmipC" +
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
   ),
 ].join("");
 const pad = $("pad"),
   ctx = pad.getContext("2d"),
-  symbols = collection ? english + "ÇĞİÖŞÜçğıöşü" : "0123456789Nk";
+  symbols = collection ? english + "ÇĞİÖŞÜçğıöşü" : standard;
 let reviewCount = 0;
 function completeCount() {
   const first = pages.findIndex((s) => !valid(s));
@@ -56,28 +60,24 @@ async function load() {
     }
     return { meta, net: network(meta, weights) };
   }
-  const [vis, temporal] = await Promise.all([
-    asset("model.json", "weights.bin"),
-    asset("e12p.json", "e12p.bin"),
-  ]);
-  if (
-    temporal.meta.architecture !== "E12-P" ||
-    temporal.meta.staticHash !== vis.meta.sha256
-  )
-    throw Error("Incompatible encoders");
-  return {
-    visual: vis.net,
-    temporal: temporal.net,
-    async loadC4() {
-      const previous = await asset("temporal.json", "temporal.bin");
+  const vis = await asset("model.json", "weights.bin");
+  const loaded = new Map();
+  async function get(name) {
+    if (!loaded.has(name)) {
+      const stem = stems[name];
+      const { meta, net } = await asset(stem + ".json", stem + ".bin");
       if (
-        previous.meta.staticHash !== vis.meta.sha256 ||
-        previous.net.length !== 15
+        meta.staticHash !== vis.meta.sha256 ||
+        net.length !== 15 ||
+        (name !== "C4" && meta.architecture !== name) ||
+        net.some((m) => m.seed !== vis.meta.models[m.static]?.seed)
       )
-        throw Error("Incompatible C4 encoders");
-      return previous.net;
-    },
-  };
+        throw Error("Incompatible motion encoders");
+      loaded.set(name, net);
+    }
+    return loaded.get(name);
+  }
+  return { visual: vis.net, temporal: await get(primary), get };
 }
 let loading;
 function ready() {
@@ -165,9 +165,9 @@ function refresh() {
   paint(ctx, pages[pos], 720);
   const optional = pos >= 10;
   $("step").textContent = optional
-    ? "Letter " + (pos - 9) + " of 2"
+    ? "Letter " + (pos - 9) + " of 3"
     : "Digit " + (pos + 1) + " of 10";
-  $("remaining").textContent = optional ? "Optional" : "2 optional letters";
+  $("remaining").textContent = optional ? "Optional" : "3 optional letters";
   const label = document.createElement("strong");
   label.textContent = symbols[pos];
   $("prompt").replaceChildren(
@@ -179,6 +179,8 @@ function refresh() {
     label,
   );
   $("skip").hidden = !optional;
+  $("skip").textContent =
+    pos === 12 ? "See results with D and f" : "See results with digits only";
   $("next").textContent = pending
     ? "Scoring…"
     : pos === symbols.length - 1
@@ -199,7 +201,7 @@ function refresh() {
           : "Remaining letters";
     $("remaining").textContent = pos + 1 + " of " + max;
     $("skip").hidden =
-      first < 12 ||
+      first < standard.length ||
       first === pages.length ||
       pages.slice(first + 1).some(valid);
     $("skip").textContent = "Review and export " + first + " characters";
@@ -294,12 +296,13 @@ $("next").onclick = () => {
       return results(n);
     pos = n;
   } else {
-    if (pos === 11) return results(12);
+    if (pos === symbols.length - 1) return results(symbols.length);
     pos++;
   }
   refresh();
 };
-$("skip").onclick = () => results(collection ? completeCount() : 10);
+$("skip").onclick = () =>
+  results(collection ? completeCount() : pos === 12 ? 12 : 10);
 $("info").onclick = () => $("details").showModal();
 $("restart").onclick = () => {
   if (
@@ -309,7 +312,7 @@ $("restart").onclick = () => {
     )
   )
     return;
-  selected = "E12-P";
+  selected = primary;
   pages.forEach((s) => (s.length = 0));
   $("samples").replaceChildren();
   $("charts").replaceChildren();
@@ -372,6 +375,9 @@ function prepareMessage(scores, n, samples) {
       .map((stroke) => strokeInfo.get(stroke).pointer),
   );
   const input = tools.size === 1 ? [...tools][0] : "mixed";
+  const scored = standard.slice(0, n);
+  const prompt =
+    "0–9" + (scored.length > 10 ? " + " + [...scored.slice(10)].join(" ") : "");
   study.prepare({
     motionModel: selected,
     drawings: pages.slice(0, n),
@@ -379,15 +385,10 @@ function prepareMessage(scores, n, samples) {
     scores,
     input,
     symbols: symbols.slice(0, n),
-    ...(collection ? { scoredPrompt: symbols.slice(0, 12) } : {}),
+    ...(collection ? { scoredPrompt: scored } : {}),
   });
   summaryLines = [
-    "Inkling · " +
-      selected +
-      " + F5 · " +
-      (n >= 12 ? "0–9 + N k" : "0–9") +
-      " · " +
-      input,
+    "Inkling · " + selected + " + F5 · " + prompt + " · " + input,
     "Model scores (%)",
   ];
   for (const [key, title, names] of traits) {
@@ -400,7 +401,7 @@ function prepareMessage(scores, n, samples) {
     if (key === "education" && scores.baseline) {
       summaryLines.push(
         row("Education 0–9", scores.baseline),
-        row("Education 0–9 + N k", scores.education),
+        row("Education " + prompt, scores.education),
       );
     } else summaryLines.push(row(title, scores[key]));
   }
@@ -479,9 +480,10 @@ function predict(
   samples = drawings.map(pixels),
   ensemble = models.temporal,
 ) {
-  const digits = samples.slice(0, 10);
+  const n = ensemble[0].calibration ? samples.length : 10;
+  const digits = samples.slice(0, n);
   const visual = models.visual.map((m) => digits.map(m.visual));
-  const paths = drawings.slice(0, 10).map(motion);
+  const paths = drawings.slice(0, n).map(motion);
   const predictions = ensemble
     .filter((m) => fold === null || m.fold === fold)
     .map((m) => m.classify(visual[m.static], paths));
@@ -494,38 +496,50 @@ function predict(
   return {
     sex: aggregate(predictions, "sex"),
     age: aggregate(predictions, "age"),
-    hand: aggregate(predictions, "hand"),
+    hand: calibratedHand(
+      aggregate(predictions, "hand"),
+      ensemble[0].calibration,
+    ),
     education: education(samples.length),
     baseline: samples.length > 10 ? education(10) : null,
   };
 }
 
-let selected = "E12-P",
-  current = null,
-  previous;
+let selected = primary,
+  current = null;
 const switches = [...document.querySelectorAll("[data-model]")];
-function showModel(name) {
+function showModel(name, ensemble) {
   const { drawings, samples, scores: cache } = current,
     n = samples.length;
   if (!cache.has(name))
     cache.set(
       name,
-      predict(
-        drawings,
-        null,
-        samples.slice(0, 12),
-        name === "C4" ? previous : models.temporal,
-      ),
+      predict(drawings, null, samples.slice(0, standard.length), ensemble),
     );
   const scores = cache.get(name);
   selected = name;
   for (const b of switches)
     b.setAttribute("aria-pressed", String(b.dataset.model === name));
-  $("modelNote").textContent =
-    (name === "E12-P"
-      ? "E12-P uses movement direction and distance."
-      : "C4 uses positions along the stroke.") +
-    " Switch to compare the same drawings. Education stays on F5.";
+  const isStyle = !!ensemble[0].calibration;
+  const notes = {
+    "M+": "M+ gives rare left-handed examples less weight than M. It made fewer false left calls but missed more left-handed writers.",
+    M: "M gives left-handed examples more weight than M+. Both models use shape, movement and rhythm, plus a style view of each.",
+    "E12-P":
+      "E12-P uses movement direction and distance. It reads only the digits for motion.",
+    C4: "C4 uses positions along each stroke. It reads only the digits for motion.",
+  };
+  $("modelNote").textContent = notes[name] + " Education stays on F5.";
+  if (!collection) {
+    const letters = n === 12 ? "D and f" : "D, f and U";
+    $("description").textContent =
+      n === 10
+        ? "All four scores use your digits. Try D, f and U to compare."
+        : letters +
+          (isStyle
+            ? " also inform recorded sex, age and education. Handedness uses digits only."
+            : " only inform education.") +
+          " Education changes are in percentage points (pp) from digits alone.";
+  }
   $("charts").replaceChildren(
     ...traits.map(([key, title, names]) =>
       chart(
@@ -547,8 +561,8 @@ for (const button of switches)
     $("modelNote").textContent =
       "Loading " + name + "… Showing " + selected + " until ready.";
     try {
-      if (name === "C4") previous ??= await models.loadC4();
-      if (session === current) showModel(name);
+      const ensemble = await models.get(name);
+      if (session === current) showModel(name, ensemble);
     } catch {
       if (session === current)
         $("modelNote").textContent =
@@ -574,11 +588,7 @@ async function results(n) {
     const drawings = pages.slice(0, n);
     const samples = drawings.map(pixels);
     current = { drawings, samples, scores: new Map() };
-    showModel(selected);
-    $("description").textContent =
-      n === 12
-        ? "Only education uses N and k. Changes show percentage points (pp) from your digits alone."
-        : "Your ten digits inform all four scores. Try N and k to see how the education scores change.";
+    showModel(selected, await models.get(selected));
     $("samples").replaceChildren(
       ...pages.slice(0, n).map((_, i) => {
         const img = preview(i);
