@@ -1,4 +1,4 @@
-// F5 and C4 inference. Channel-major tensors, PyTorch padding and pooling conventions.
+// F5, E12-P and legacy C4 inference. Channel-major tensors, PyTorch padding and pooling conventions.
 function convPool(input, side, w, b) {
   const channels = input.length / (side * side),
     outSide = side >> 1;
@@ -100,25 +100,48 @@ export function motion(strokes) {
   const total = times.reduce((a, v) => a + Math.max(v, 1e-6), 0);
   for (let b = 0; b < 32; b++)
     rhythm[4 * b + 2] = (0.5 * Math.max(times[b], 1e-6)) / total;
-  return { C1b: geo, C2b: rhythm };
+  // Match the native encoder's float32 coordinates before differencing.
+  // Direction channels are doubled by encode(). Never bridge a lift.
+  const polar = new Float32Array(pts.length * 4);
+  let offset = 0;
+  for (const stroke of strokes) {
+    let lastX, lastY;
+    for (const [px, py] of stroke) {
+      const x = Math.fround((px - (xmin + xmax) / 2) / size);
+      const y = Math.fround((py - (ymin + ymax) / 2) / size);
+      if (lastX === undefined) polar[offset + 3] = 1;
+      else {
+        const dx = Math.fround(x - lastX),
+          dy = Math.fround(y - lastY);
+        const step = Math.hypot(dx, dy);
+        polar[offset] = (0.5 * dx) / Math.max(step, 1e-12);
+        polar[offset + 1] = (0.5 * dy) / Math.max(step, 1e-12);
+        polar[offset + 2] = step;
+      }
+      lastX = x;
+      lastY = y;
+      offset += 4;
+    }
+  }
+  return { C1b: geo, C2b: rhythm, polar };
 }
 
-function eventConv(x, w, bias) {
-  const n = x.length / 32,
-    y = new Float32Array(32 * bias.length);
+function eventConv(x, w, bias, length) {
+  const n = x.length / length,
+    y = new Float32Array(length * bias.length);
   for (let o = 0; o < bias.length; o++)
-    for (let t = 0; t < 32; t++) {
+    for (let t = 0; t < length; t++) {
       let sum = bias[o];
       for (let i = 0; i < n; i++) {
-        const offset = i * 32 + t,
+        const offset = i * length + t,
           k = (o * n + i) * 5;
         if (t >= 2) sum += x[offset - 2] * w[k];
         if (t >= 1) sum += x[offset - 1] * w[k + 1];
         sum += x[offset] * w[k + 2];
-        if (t < 31) sum += x[offset + 1] * w[k + 3];
-        if (t < 30) sum += x[offset + 2] * w[k + 4];
+        if (t + 1 < length) sum += x[offset + 1] * w[k + 3];
+        if (t + 2 < length) sum += x[offset + 2] * w[k + 4];
       }
-      y[o * 32 + t] = Math.max(0, sum);
+      y[o * length + t] = Math.max(0, sum);
     }
   return y;
 }
@@ -202,45 +225,94 @@ export function network(meta, buffer) {
     if (!meta.staticHash)
       return { visual, token: (im) => transform(visual(im)), scores };
     function encode(points, arm) {
-      let x = new Float32Array(128);
-      for (let j = 0; j < 32; j++) {
+      const length = points.length / 4;
+      let x = new Float32Array(length * 4);
+      for (let j = 0; j < length; j++) {
         x[j] = 2 * points[4 * j];
-        x[32 + j] = 2 * points[4 * j + 1];
-        x[64 + j] = Math.log1p(60 * points[4 * j + 2]);
-        x[96 + j] = points[4 * j + 3];
+        x[length + j] = 2 * points[4 * j + 1];
+        x[2 * length + j] = Math.log1p(60 * points[4 * j + 2]);
+        x[3 * length + j] = points[4 * j + 3];
       }
       const root = "events." + arm + ".";
       for (let j = 0; j < 3; j++) {
         const k = root + "convs." + j;
-        x = eventConv(x, tensors[k + ".weight"], tensors[k + ".bias"]);
+        x = eventConv(x, tensors[k + ".weight"], tensors[k + ".bias"], length);
       }
       const feat = new Float32Array(240);
-      for (let c = 0; c < 48; c++)
-        for (let j = 0; j < 32; j++) {
-          const v = x[c * 32 + j];
-          feat[(j >> 3) * 48 + c] += v / 8;
-          feat[192 + c] = Math.max(feat[192 + c], v);
+      for (let w = 0; w < 4; w++) {
+        const start = Math.ceil((w * length) / 4),
+          end = Math.ceil(((w + 1) * length) / 4);
+        for (let c = 0; c < 48; c++) {
+          for (let j = start; j < end; j++) {
+            const v = x[c * length + j];
+            feat[w * 48 + c] += v / (end - start);
+            feat[192 + c] = Math.max(feat[192 + c], v);
+          }
         }
+      }
       const z = norm(dense(feat, root + "project.0"), root + "project.1");
       return z.map((v) => Math.max(0, v));
+    }
+    function fuse(views) {
+      const tokens = views.map((v, i) =>
+        dense(
+          v.map((t, j) => t + tensors["fusion.modality"][128 * i + j]),
+          "fusion.qkv",
+        ),
+      );
+      const attended = new Float32Array(96);
+      // Three queries per head. Average their outputs before the projection.
+      for (const query of tokens) {
+        for (let h = 0; h < 96; h += 24) {
+          const weights = softmax(
+            tokens.map((key) => {
+              let sum = 0;
+              for (let j = h; j < h + 24; j++) sum += query[j] * key[96 + j];
+              return sum / Math.sqrt(24);
+            }),
+          );
+          for (let j = h; j < h + 24; j++)
+            for (let i = 0; i < 3; i++)
+              attended[j] += (weights[i] * tokens[i][192 + j]) / 3;
+        }
+      }
+      const delta = dense(attended, "fusion.out");
+      return norm(
+        delta.map((v, j) => v + (views[0][j] + views[1][j] + views[2][j]) / 3),
+      );
     }
     function classify(visuals, paths) {
       if (visuals.length !== 10 || paths.length !== 10)
         throw Error("Ten digits required");
+      const dual = meta.architecture === "E12-P";
       const streams = [
         visuals,
-        ...["C1b", "C2b"].map((k) => paths.map((p) => encode(p[k], k))),
-      ];
+        paths.map((p) => encode(dual ? p.polar : p.C1b, "C1b")),
+        paths.map((p) => encode(p.C2b, "C2b")),
+      ].map((stream) => stream.map((v) => norm(v)));
       const z = new Float32Array(128);
       streams.forEach((stream, i) => {
-        const pooled = pooledTokens(stream.map((v) => transform(norm(v))));
+        const pooled = pooledTokens(stream.map(transform));
         const aligned = norm(dense(pooled, "fusion.align." + i));
         for (let j = 0; j < 128; j++) z[j] += aligned[j] / 3;
       });
+      let inputs = [z, z, z];
+      if (dual) {
+        const early = norm(
+          pooledTokens(
+            paths.map((_, d) => transform(fuse(streams.map((s) => s[d])))),
+          ),
+        );
+        const late = norm(z);
+        inputs = Array.from(tensors["fusion.offset"], (logit) => {
+          const weight = 1 / (1 + Math.exp(-logit));
+          return late.map((v, j) => v + weight * (early[j] - v));
+        });
+      }
       return {
-        sex: softmax(dense(z, "fusion.pool.heads.sex.1")),
-        age: softmax(dense(z, "fusion.age")),
-        hand: softmax(dense(z, "fusion.hand")),
+        sex: softmax(dense(inputs[0], "fusion.pool.heads.sex.1")),
+        age: softmax(dense(inputs[1], "fusion.age")),
+        hand: softmax(dense(inputs[2], "fusion.hand")),
       };
     }
     return { ...meta.models[idx], classify };

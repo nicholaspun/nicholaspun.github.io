@@ -1,4 +1,4 @@
-import { motion } from "./network.mjs";
+import { motion } from "./network.mjs?v=e12p1";
 const $ = (id) => document.getElementById(id);
 const blue = "#354bc9",
   orange = "#dc642f";
@@ -22,9 +22,9 @@ function options(key, show) {
 }
 // Counts only. Dot placement does not track individuals across tasks.
 const differences = {
-  age: [95, "got a different age estimate."],
-  sex: [68, "got a different estimate for recorded sex."],
-  hand: [29, "got a different handedness estimate."],
+  age: [100, "got a different age estimate."],
+  sex: [70, "got a different estimate for recorded sex."],
+  hand: [28, "got a different handedness estimate."],
 };
 const dots = Array.from({ length: 251 }, (_, i) =>
   svg($("people"), "circle", {
@@ -63,7 +63,7 @@ const seven = [
     [0.72, 0.45, 0.76],
   ],
 ];
-const { C1b: geo, C2b: rhythm } = motion(seven);
+const { C2b: rhythm } = motion(seven);
 const canvas = $("example"),
   ctx = canvas.getContext("2d");
 const views = {
@@ -73,9 +73,9 @@ const views = {
     "The image network sees the finished digit. It can see the crossbar on this seven, but the image alone cannot tell us when the writer added it.",
   ],
   path: [
-    "Path · 32 positions",
+    "Path · direction and distance",
     "Which stroke came first?",
-    "Follow the dots from light to dark. The path network sees the order of the points and where the finger lifted. Here the writer added the crossbar last.",
+    "Follow the dots from light to dark. The network tracks the direction and length of each step. It starts fresh after each lift. Here the writer added the crossbar last.",
   ],
   time: [
     "Rhythm · 32 time shares",
@@ -116,12 +116,14 @@ function display(key) {
     ctx.save();
     ctx.translate(90, 20);
     draw(ctx, 420, "#dadff6", 10);
-    for (let j = 0; j < 32; j++) {
-      const x = (geo[j * 4] * 0.72 + 0.485) * 420,
-        y = (geo[j * 4 + 1] * 0.72 + 0.52) * 420;
+    const points = seven.flat();
+    for (const [j, [px, py]] of points.entries()) {
+      const x = px * 420,
+        y = py * 420;
       ctx.beginPath();
       ctx.arc(x, y, 8, 0, 2 * Math.PI);
-      ctx.fillStyle = "hsl(231,62%," + (78 - j * 1.48) + "%)";
+      ctx.fillStyle =
+        "hsl(231,62%," + (78 - (j * 46) / (points.length - 1)) + "%)";
       ctx.fill();
     }
     ctx.restore();

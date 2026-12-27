@@ -745,3 +745,38 @@ aside {
   white-space: nowrap;
   padding: 12px 14px;
 }
+
+.compare-model {
+  margin: 20px 0 16px;
+}
+.model-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.model-toggle {
+  display: flex;
+  padding: 3px;
+  background: #e6e8f5;
+  border-radius: 14px;
+}
+.model-toggle button {
+  padding: 9px 14px;
+  min-width: 64px;
+  min-height: 44px;
+  font-size: 15px;
+  background: transparent;
+  border: 0;
+  color: var(--blue);
+}
+.model-toggle button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+#modelNote {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}

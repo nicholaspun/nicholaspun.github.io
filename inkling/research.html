@@ -16,7 +16,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=nk12" />
     <link rel="stylesheet" href="./research.css" />
-    <script type="module" src="./research.mjs"></script>
+    <script type="module" src="./research.mjs?v=e12p1"></script>
   </head>
   <body>
     <header>
@@ -41,7 +41,7 @@
         </div>
         <figure class="dots">
           <figcaption aria-live="polite">
-            <strong id="changed">95</strong> of 251 people
+            <strong id="changed">100</strong> of 251 people
             <span id="fingerLabel">got a different age estimate.</span>
           </figcaption>
           <svg id="people" viewBox="0 0 350 126" aria-hidden="true"></svg>
@@ -56,8 +56,8 @@
             <button aria-pressed="false" data-finger="hand">Handedness</button>
           </div>
           <p class="note">
-            Each dot represents one writer. Orange marks a change in the model’s
-            top choice between index finger and thumb.
+            Each dot represents one writer scored by E12-P. Orange marks a
+            change in the model’s top choice between index finger and thumb.
           </p>
         </figure>
       </div>
@@ -75,40 +75,40 @@
           <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
             >Numeral Gestures study</a
           >, one drawn with an index finger and one with a thumb. We replayed
-          all 502 sets in a browser, scoring each writer only with models
-          trained on other people.
+          all 502 sets with both models in a browser, scoring each writer only
+          with models trained on other people.
         </p>
         <figure class="bars">
           <figcaption>
-            <span>Balanced accuracy</span
+            <span>E12-P · Balanced accuracy</span
             ><span class="note"><i></i> Random guessing</span>
           </figcaption>
           <div class="measure">
             <span>Handedness</span>
             <div
               class="track"
-              style="--level: 80.1%; --chance: 50%"
+              style="--level: 82.4%; --chance: 50%"
               aria-hidden="true"
             ></div>
-            <strong>80.1%</strong>
+            <strong>82.4%</strong>
           </div>
           <div class="measure">
             <span>Recorded sex</span>
             <div
               class="track"
-              style="--level: 65.3%; --chance: 50%"
+              style="--level: 67.7%; --chance: 50%"
               aria-hidden="true"
             ></div>
-            <strong>65.3%</strong>
+            <strong>67.7%</strong>
           </div>
           <div class="measure">
             <span>Age range</span>
             <div
               class="track"
-              style="--level: 55.3%; --chance: 33.33%"
+              style="--level: 57.1%; --chance: 33.33%"
               aria-hidden="true"
             ></div>
-            <strong>55.3%</strong>
+            <strong>57.1%</strong>
           </div>
           <p class="note">
             Random guessing averages 50% for two choices and 33.3% for three age
@@ -117,13 +117,53 @@
           </p>
         </figure>
         <p>
-          Balanced accuracy gives each category equal weight. Inkling matched
-          91.2% of right-handed samples and 69.0% of left-handed samples. The
-          average of those two rates is 80.1%. Only 29 people in the study were
+          Balanced accuracy gives each category equal weight. E12-P matched
+          92.3% of right-handed samples and 72.4% of left-handed samples. The
+          average of those two rates is 82.4%. Only 29 people in the study were
           left-handed.
         </p>
+        <h3>Same drawings, two models</h3>
+        <p>
+          On these phone recordings, E12-P scored higher on all three tasks. The
+          biggest gain was for recorded sex. Switching fingers still changed the
+          age estimate for 100 people with E12-P, up from 95 with C4.
+        </p>
+        <table
+          id="comparison"
+          aria-label="Browser balanced accuracy on the same 502 digit sets"
+        >
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col" style="text-align: right">C4</th>
+              <th scope="col">E12-P</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Handedness</th>
+              <td>80.1%</td>
+              <td><strong>82.4%</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Recorded sex</th>
+              <td>65.3%</td>
+              <td><strong>67.7%</strong></td>
+            </tr>
+            <tr>
+              <th scope="row">Age range</th>
+              <td>55.3%</td>
+              <td><strong>57.1%</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          After drawing, switch between E12-P and C4 above your scores to
+          compare the same sample. Both use F5 for education. The phone study
+          had no education labels.
+        </p>
         <details>
-          <summary>See how often each group was recognized</summary>
+          <summary>See how often E12-P recognized each group</summary>
           <table>
             <thead>
               <tr>
@@ -134,11 +174,11 @@
             <tbody>
               <tr>
                 <th scope="row">Right-handed</th>
-                <td>91.2%</td>
+                <td>92.3%</td>
               </tr>
               <tr>
                 <th scope="row">Left-handed</th>
-                <td>69.0%</td>
+                <td>72.4%</td>
               </tr>
               <tr>
                 <th scope="row">Female</th>
@@ -146,25 +186,25 @@
               </tr>
               <tr>
                 <th scope="row">Male</th>
-                <td>61.4%</td>
+                <td>66.3%</td>
               </tr>
               <tr>
                 <th scope="row">18–24 years</th>
-                <td>63.4%</td>
+                <td>65.2%</td>
               </tr>
               <tr>
                 <th scope="row">25–44 years</th>
-                <td>31.8%</td>
+                <td>34.5%</td>
               </tr>
               <tr>
                 <th scope="row">45 years and older</th>
-                <td>70.7%</td>
+                <td>71.6%</td>
               </tr>
             </tbody>
           </table>
           <p>
             The middle age range was particularly difficult. The model matched
-            fewer than a third of the samples from people aged 25–44.
+            about a third of the samples from people aged 25–44.
           </p>
         </details>
       </section>
@@ -249,9 +289,9 @@
               <p>
                 In a parallel study, we trained on phone recordings and
                 separated the finished shape, the path of the finger and its
-                rhythm. Combining all three gave us the phone model used today.
-                Education stayed separate because the phone recordings had no
-                schooling labels.
+                rhythm. Combining all three gave us our first three-stream
+                model, C4. Education stayed separate because the phone
+                recordings had no schooling labels.
               </p>
             </div>
           </li>
@@ -271,10 +311,10 @@
                   Why these numbers differ from the browser results
                 </summary>
                 <p>
-                  The pause experiment averaged balanced accuracy across
-                  individual training runs. The browser averages model scores
-                  before picking a category and draws the image with a different
-                  renderer. Both tests used the same writers.
+                  The pause experiment used C4 and averaged balanced accuracy
+                  across individual training runs. The browser averages model
+                  scores before picking a category and draws the image with a
+                  different renderer. Both tests used the same writers.
                 </p>
                 <p>
                   We also tried 96 settings for the layers that combine the
@@ -283,6 +323,38 @@
                   across the three tasks, rounded to two decimals.
                 </p>
               </details>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Combine the clues twice</h3>
+              <p>
+                Does a slow stroke matter more on a particular digit? E12-P
+                compares shape, movement and rhythm within each digit and across
+                the whole set. It also tracks the direction and length of each
+                movement. Across the three tasks, mean balanced accuracy rose
+                from 66.79% with C4 to 68.93% with E12-P in the training study.
+              </p>
+              <p>
+                Adding another view of the path, fine-tuning the encoders and
+                searching 24 training recipes gave no clear further gain. We
+                chose the original E12-P for this demo. We still need to check
+                it on new writers and devices.
+              </p>
+            </div>
+          </li>
+          <li>
+            <time datetime="2026-12-26">26 Dec 2026</time>
+            <div>
+              <h3>Try both on the same handwriting</h3>
+              <p>
+                We made E12-P the default and kept C4 in the results screen.
+                Switching changes how Inkling reads the same ten digits. It
+                keeps the drawing, its timing and the separate education model
+                fixed. A change in the top score shows where the models
+                disagree.
+              </p>
             </div>
           </li>
         </ol>
@@ -334,7 +406,7 @@
             >
               <path d="M50 0V6 Q50 13 57 13H243 Q250 13 250 6V0 M150 0V25" />
             </svg>
-            <div class="join">Average the three views equally</div>
+            <div class="join">Mix the views per digit and across digits</div>
             <svg
               viewBox="0 0 300 26"
               preserveAspectRatio="none"
@@ -348,19 +420,20 @@
             </div>
           </div>
           <figcaption class="note">
-            The phone model combines features across all ten digits within each
-            route before mixing the three routes. The separate education model
-            uses only images of the digits and any letters.
+            Each estimate gets its own blend of the two ways of combining the
+            same three views. The separate education model uses only images of
+            the digits and any letters.
           </figcaption>
         </figure>
         <details>
           <summary>Architecture and evaluation details</summary>
           <p>
-            Each convolutional encoder produces 128 numbers per digit. For the
-            phone model (C4), a shared network transforms these features. We
-            average across digits within each route, align the three resulting
-            vectors, then average them. Three classifiers read that shared
-            result.
+            Each convolutional encoder produces 128 numbers per digit. In one
+            path, attention lets each view use the other two before averaging
+            over the ten digits. In the second, E12-P averages over digits
+            within each view, aligns the three vectors and averages them. Each
+            classifier learns one weight to blend the two paths. The weights
+            stay fixed when you draw.
           </p>
           <p>
             We divided writers into five groups. For each group we trained three

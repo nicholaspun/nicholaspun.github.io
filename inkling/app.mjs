@@ -1,5 +1,5 @@
-import { setupStudy } from "./study.mjs?v=full1";
-import { network, motion } from "./network.mjs";
+import { setupStudy } from "./study.mjs?v=e12p1";
+import { network, motion } from "./network.mjs?v=e12p1";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
@@ -56,13 +56,28 @@ async function load() {
     }
     return { meta, net: network(meta, weights) };
   }
-  const [vis, c4] = await Promise.all([
+  const [vis, temporal] = await Promise.all([
     asset("model.json", "weights.bin"),
-    asset("temporal.json", "temporal.bin"),
+    asset("e12p.json", "e12p.bin"),
   ]);
-  if (c4.meta.staticHash !== vis.meta.sha256)
+  if (
+    temporal.meta.architecture !== "E12-P" ||
+    temporal.meta.staticHash !== vis.meta.sha256
+  )
     throw Error("Incompatible encoders");
-  return { visual: vis.net, temporal: c4.net };
+  return {
+    visual: vis.net,
+    temporal: temporal.net,
+    async loadC4() {
+      const previous = await asset("temporal.json", "temporal.bin");
+      if (
+        previous.meta.staticHash !== vis.meta.sha256 ||
+        previous.net.length !== 15
+      )
+        throw Error("Incompatible C4 encoders");
+      return previous.net;
+    },
+  };
 }
 let loading;
 function ready() {
@@ -82,7 +97,16 @@ function paint(c, strokes, size) {
   c.strokeStyle = "#243aa7";
   for (const stroke of strokes) {
     c.beginPath();
-    c.moveTo(stroke[0][0] * size, stroke[0][1] * size);
+    const [x0, y0] = stroke[0];
+    // Zero-length paths can disappear even with round line caps. Paint the
+    // contact in the preview and raster without inventing movement events.
+    if (collection && stroke.every(([x, y]) => x === x0 && y === y0)) {
+      c.fillStyle = c.strokeStyle;
+      c.arc(x0 * size, y0 * size, c.lineWidth / 2, 0, 2 * Math.PI);
+      c.fill();
+      continue;
+    }
+    c.moveTo(x0 * size, y0 * size);
     for (const [x, y] of stroke) c.lineTo(x * size, y * size);
     c.stroke();
   }
@@ -243,8 +267,8 @@ pad.onpointerup = (e) => {
   pages[pos].at(-1).push(point(e));
   active = null;
   const last = pages[pos].at(-1);
-  // A tapped dot on i, j or İ can be a separate pen contact.
-  const dot = collection && "ijİ".includes(symbols[pos]);
+  // Preserve dots and umlauts as separate pen contacts.
+  const dot = collection && "ijİÖÜöü".includes(symbols[pos]);
   if (!dot && last.length === 2 && !valid([last])) pages[pos].pop();
   refresh();
 };
@@ -285,6 +309,7 @@ $("restart").onclick = () => {
     )
   )
     return;
+  selected = "E12-P";
   pages.forEach((s) => (s.length = 0));
   $("samples").replaceChildren();
   $("charts").replaceChildren();
@@ -295,6 +320,7 @@ $("restart").onclick = () => {
 $("revise").onclick = () =>
   back(collection ? Math.min(reviewCount, pages.length - 1) : 10);
 function back(i) {
+  current = null;
   study.reset(!collection && i === 0);
   if (collection) $("scores").open = false;
   $("sharing").open = false;
@@ -347,6 +373,7 @@ function prepareMessage(scores, n, samples) {
   );
   const input = tools.size === 1 ? [...tools][0] : "mixed";
   study.prepare({
+    motionModel: selected,
     drawings: pages.slice(0, n),
     samples,
     scores,
@@ -355,7 +382,12 @@ function prepareMessage(scores, n, samples) {
     ...(collection ? { scoredPrompt: symbols.slice(0, 12) } : {}),
   });
   summaryLines = [
-    "Inkling · C4 + F5 · " + (n >= 12 ? "0–9 + N k" : "0–9") + " · " + input,
+    "Inkling · " +
+      selected +
+      " + F5 · " +
+      (n >= 12 ? "0–9 + N k" : "0–9") +
+      " · " +
+      input,
     "Model scores (%)",
   ];
   for (const [key, title, names] of traits) {
@@ -441,11 +473,16 @@ function chart(title, names, now, before) {
   return box;
 }
 // Only held-out folds participate in the separate offline validation replay.
-function predict(drawings, fold = null, samples = drawings.map(pixels)) {
+function predict(
+  drawings,
+  fold = null,
+  samples = drawings.map(pixels),
+  ensemble = models.temporal,
+) {
   const digits = samples.slice(0, 10);
   const visual = models.visual.map((m) => digits.map(m.visual));
   const paths = drawings.slice(0, 10).map(motion);
-  const predictions = models.temporal
+  const predictions = ensemble
     .filter((m) => fold === null || m.fold === fold)
     .map((m) => m.classify(visual[m.static], paths));
   const tokens = models.visual.map((m) => samples.map(m.token));
@@ -463,6 +500,67 @@ function predict(drawings, fold = null, samples = drawings.map(pixels)) {
   };
 }
 
+let selected = "E12-P",
+  current = null,
+  previous;
+const switches = [...document.querySelectorAll("[data-model]")];
+function showModel(name) {
+  const { drawings, samples, scores: cache } = current,
+    n = samples.length;
+  if (!cache.has(name))
+    cache.set(
+      name,
+      predict(
+        drawings,
+        null,
+        samples.slice(0, 12),
+        name === "C4" ? previous : models.temporal,
+      ),
+    );
+  const scores = cache.get(name);
+  selected = name;
+  for (const b of switches)
+    b.setAttribute("aria-pressed", String(b.dataset.model === name));
+  $("modelNote").textContent =
+    (name === "E12-P"
+      ? "E12-P uses movement direction and distance."
+      : "C4 uses positions along the stroke.") +
+    " Switch to compare the same drawings. Education stays on F5.";
+  $("charts").replaceChildren(
+    ...traits.map(([key, title, names]) =>
+      chart(
+        title,
+        names,
+        scores[key],
+        key === "education" ? scores.baseline : null,
+      ),
+    ),
+  );
+  prepareMessage(scores, n, samples);
+}
+for (const button of switches)
+  button.onclick = async () => {
+    const name = button.dataset.model;
+    const session = current;
+    if (!session || selected === name || session.switching) return;
+    session.switching = true;
+    $("modelNote").textContent =
+      "Loading " + name + "… Showing " + selected + " until ready.";
+    try {
+      if (name === "C4") previous ??= await models.loadC4();
+      if (session === current) showModel(name);
+    } catch {
+      if (session === current)
+        $("modelNote").textContent =
+          "Couldn’t load " +
+          name +
+          ". Still showing " +
+          selected +
+          ". Tap to retry.";
+    } finally {
+      session.switching = false;
+    }
+  };
 async function results(n) {
   if (pending || !pages.slice(0, n).every(valid)) return;
   pending = true;
@@ -475,7 +573,8 @@ async function results(n) {
     );
     const drawings = pages.slice(0, n);
     const samples = drawings.map(pixels);
-    const scores = predict(drawings, null, samples.slice(0, 12));
+    current = { drawings, samples, scores: new Map() };
+    showModel(selected);
     $("description").textContent =
       n === 12
         ? "Only education uses N and k. Changes show percentage points (pp) from your digits alone."
@@ -491,17 +590,6 @@ async function results(n) {
         return button;
       }),
     );
-    $("charts").replaceChildren(
-      ...traits.map(([key, title, names]) =>
-        chart(
-          title,
-          names,
-          scores[key],
-          key === "education" ? scores.baseline : null,
-        ),
-      ),
-    );
-    prepareMessage(scores, n, samples);
     $("revise").textContent = n === 10 ? "Try the letters →" : "Edit samples";
     if (collection) {
       reviewCount = n;

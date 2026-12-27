@@ -135,7 +135,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
       labels: Object.fromEntries(
         traits.map(([key], i) => [key, answers[i].value || null]),
       ),
-      models: { motion: "C4", image: "F5" },
+      models: { motion: result.motionModel, image: "F5" },
       classes: Object.fromEntries(traits.map(([key, , names]) => [key, names])),
       predictions: Object.fromEntries(
         traits.map(([key]) => [key, Array.from(scores[key])]),
@@ -202,13 +202,19 @@ export function setupStudy({ traits, answers, strokeInfo }) {
   applyLink();
   return {
     prepare(data) {
-      const sampleId = Array.from(
-        crypto.getRandomValues(new Uint8Array(8)),
-        (v) => v.toString(16).padStart(2, "0"),
-      ).join("");
+      const sampleId =
+        result?.sampleId ??
+        Array.from(crypto.getRandomValues(new Uint8Array(8)), (v) =>
+          v.toString(16).padStart(2, "0"),
+        ).join("");
       result = { ...data, sampleId };
       $("fileInfo").textContent =
-        data.drawings.length + " characters · " + data.input + " · JSON";
+        data.drawings.length +
+        " characters · " +
+        data.input +
+        " · " +
+        data.motionModel +
+        " + F5 · JSON";
       clearConsent();
     },
     reset(restart) {

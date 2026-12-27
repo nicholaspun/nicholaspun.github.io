@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · Full handwriting collection</title>
-<link rel="stylesheet" href="./style.css?v=pair1">
+<link rel="stylesheet" href="./style.css?v=e12p1">
 <link rel="stylesheet" href="./collect.css?v=full1">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs?v=full1"></script>
+<script type="module" src="./app.mjs?v=e12p1"></script>
 </head>
 <body data-collection>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
@@ -79,6 +79,16 @@
 <summary>See experimental scores</summary>
 <div class="share-body">
 <p>The ten digits inform all four scores. Only education also uses N and k. Changes are in percentage points from digits alone. The remaining letters are for research. Scores can be misleading on different devices and cannot establish identity or schooling.</p>
+<div class="compare-model">
+<div class="model-row">
+<strong>Motion model</strong>
+<div class="model-toggle" role="group" aria-label="Motion model">
+<button type="button" data-model="E12-P" aria-pressed="true">E12-P</button>
+<button type="button" data-model="C4" aria-pressed="false">C4</button>
+</div>
+</div>
+<p id="modelNote" role="status"></p>
+</div>
 <div id="charts"></div>
 </div>
 </details>
@@ -100,7 +110,7 @@
 <dialog id="details" aria-labelledby="about"><form method="dialog"><button class="plain" aria-label="Close">×</button></form>
 <h2 id="about">How it works</h2>
 <p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9, N and k you can review and export at any time. The first 31 prompts include the 21 research letters. Finish both cases of the English alphabet at 62, then optionally add 12 Turkish letters for 74 total. Share only the most complete export from each set.</p>
-<p>For the ten digits, C4 combines a 28 × 28 image, the order and direction of your strokes, and your relative drawing rhythm. We average 15 models trained on different subsets of <a href="https://github.com/PhilipCorr/numeral-gesture-dataset" target="_blank" rel="noopener noreferrer">Numeral Gestures</a>.</p>
+<p>For the ten digits, E12-P combines a 28 × 28 image, the direction and distance of each movement, and your relative drawing rhythm. Switch to C4 to compare the same drawings using positions along each stroke and an equal blend of the three views. For either choice, we average 15 models trained on different subsets of <a href="https://github.com/PhilipCorr/numeral-gesture-dataset" target="_blank" rel="noopener noreferrer">Numeral Gestures</a>.</p>
 <p>The phone study included adults and recorded sex, age range and handedness. The sex labels do not measure gender identity. The study had only 29 left-handed writers. A mouse, stylus or different touchscreen may produce different results.</p>
 <p>Three F5 image models score education using the digits, N and k. N and k came first in an exploratory letter selection. We lack touchscreen education labels, so we cannot check this score on phones.</p>
 <p>These categories do not describe everyone. The percentages are model outputs, not verified probabilities about you. Don’t use them to make decisions about people.</p>
