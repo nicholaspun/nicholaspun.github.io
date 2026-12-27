@@ -1,0 +1,88 @@
+#play {
+  grid-template-columns: minmax(0, 1fr) min(44vw, 450px);
+}
+#meter {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--blue);
+}
+#meter::-webkit-progress-bar {
+  background: var(--line);
+}
+#meter::-webkit-progress-value {
+  background: var(--blue);
+}
+#meter::-moz-progress-bar {
+  background: var(--blue);
+}
+#strip {
+  position: relative;
+  margin-top: 12px;
+  display: flex;
+  overflow-x: auto;
+  padding: 4px 0;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+#strip button {
+  flex: 0 0 38px;
+  height: 46px;
+  width: 38px;
+  border-style: solid;
+}
+#samples {
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  max-width: none;
+  gap: 6px;
+}
+#samples button {
+  min-width: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#samples button:hover {
+  border-color: var(--blue);
+}
+#charts {
+  margin-top: 16px;
+}
+#skip {
+  min-height: 40px;
+}
+#prompt strong {
+  font-family: Georgia, serif;
+  font-size: 1.12em;
+}
+@media (max-width: 850px) {
+  #strip {
+    margin-top: 6px;
+  }
+  #strip button {
+    flex-basis: 34px;
+    width: 34px;
+    height: 42px;
+  }
+  #results h1 {
+    font-size: 36px;
+  }
+  .intro h1 {
+    font-size: 30px;
+  }
+  .summary {
+    font-size: 13px;
+  }
+  #prompt {
+    font-size: 20px;
+  }
+  #results .buttons button {
+    font-size: 14px;
+    padding: 8px;
+  }
+}

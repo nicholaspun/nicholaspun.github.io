@@ -129,6 +129,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
         statement: consent.nextElementSibling.textContent,
       },
       prompt: symbols,
+      ...(result.scoredPrompt ? { scored_prompt: result.scoredPrompt } : {}),
       pointer: input,
       reported_tool: $("tool").value || null,
       labels: Object.fromEntries(

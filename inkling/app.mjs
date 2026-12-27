@@ -1,10 +1,23 @@
-import { setupStudy } from "./study.mjs?v=pair1";
+import { setupStudy } from "./study.mjs?v=full1";
 import { network, motion } from "./network.mjs";
 
 const $ = (id) => document.getElementById(id);
+const collection = document.body.hasAttribute("data-collection");
+// Keep the selected 21 letters in order so each shorter prompt is a prefix.
+const english = [
+  ...new Set(
+    "0123456789NkEfVcDUJStBalGrKmipC" +
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  ),
+].join("");
 const pad = $("pad"),
   ctx = pad.getContext("2d"),
-  symbols = "0123456789Nk";
+  symbols = collection ? english + "ÇĞİÖŞÜçğıöşü" : "0123456789Nk";
+let reviewCount = 0;
+function completeCount() {
+  const first = pages.findIndex((s) => !valid(s));
+  return first === -1 ? pages.length : first;
+}
 const pages = Array.from(symbols, () => []);
 const strokeInfo = new WeakMap();
 let pos = 0,
@@ -134,25 +147,66 @@ function refresh() {
   const label = document.createElement("strong");
   label.textContent = symbols[pos];
   $("prompt").replaceChildren(
-    pos === 10 ? "Uppercase " : pos === 11 ? "Lowercase " : "Draw ",
+    !optional
+      ? "Draw "
+      : /[A-ZÇĞİÖŞÜ]/.test(symbols[pos])
+        ? "Uppercase "
+        : "Lowercase ",
     label,
   );
   $("skip").hidden = !optional;
   $("next").textContent = pending
     ? "Scoring…"
-    : pos === 11
+    : pos === symbols.length - 1
       ? "See results →"
       : "Next →";
-  const first = pages.findIndex((s) => !valid(s));
+  const first = completeCount();
+  if (collection) {
+    const extra = pos >= english.length;
+    const max = extra ? symbols.length : english.length;
+    $("meter").max = max;
+    $("meter").value = Math.min(max, pages.filter(valid).length);
+    $("step").textContent = extra
+      ? "Turkish letters"
+      : pos < 10
+        ? "Digits"
+        : pos < 31
+          ? "Selected letters"
+          : "Remaining letters";
+    $("remaining").textContent = pos + 1 + " of " + max;
+    $("skip").hidden =
+      first < 12 ||
+      first === pages.length ||
+      pages.slice(first + 1).some(valid);
+    $("skip").textContent = "Review and export " + first + " characters";
+    if (!pending) {
+      $("next").textContent =
+        first === symbols.length
+          ? "Review set →"
+          : pos < first - 1
+            ? "Back to progress →"
+            : pos === english.length - 1
+              ? "Review set →"
+              : "Next →";
+    }
+  }
   slots.forEach((el, i) => {
-    el.disabled = pending || i === pos || (first >= 0 && i > first);
+    el.disabled = pending || i === pos || i > first;
     el.setAttribute("aria-current", String(i === pos));
     el.setAttribute(
       "aria-label",
       (valid(pages[i]) ? "Edit " : "Draw ") + symbols[i],
     );
-    el.replaceChildren(i !== pos && valid(pages[i]) ? preview(i) : symbols[i]);
+    const showInk = i !== pos && valid(pages[i]);
+    if (showInk && !el.firstElementChild) el.replaceChildren(preview(i));
+    if (!showInk) el.textContent = symbols[i];
   });
+  if (collection && !$("play").hidden) {
+    const bar = $("strip"),
+      current = slots[pos];
+    bar.scrollLeft =
+      current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
+  }
   updateButtons();
 }
 function point(e) {
@@ -188,8 +242,10 @@ pad.onpointerup = (e) => {
   if (active !== e.pointerId) return;
   pages[pos].at(-1).push(point(e));
   active = null;
-  if (pages[pos].at(-1).length === 2 && !valid([pages[pos].at(-1)]))
-    pages[pos].pop();
+  const last = pages[pos].at(-1);
+  // A tapped dot on i, j or İ can be a separate pen contact.
+  const dot = collection && "ijİ".includes(symbols[pos]);
+  if (!dot && last.length === 2 && !valid([last])) pages[pos].pop();
   refresh();
 };
 pad.onlostpointercapture = pad.onpointercancel = (e) => {
@@ -208,22 +264,39 @@ $("clear").onclick = () => {
   refresh();
 };
 $("next").onclick = () => {
-  if (pos === 11) return results(12);
-  pos++;
+  if (collection) {
+    const n = completeCount();
+    if (n === pages.length || (n === english.length && pos === n - 1))
+      return results(n);
+    pos = n;
+  } else {
+    if (pos === 11) return results(12);
+    pos++;
+  }
   refresh();
 };
-$("skip").onclick = () => results(10);
+$("skip").onclick = () => results(collection ? completeCount() : 10);
 $("info").onclick = () => $("details").showModal();
 $("restart").onclick = () => {
+  if (
+    collection &&
+    !window.confirm(
+      "Clear these drawings and keep the pairing code for a new set? Save your JSON first.",
+    )
+  )
+    return;
   pages.forEach((s) => (s.length = 0));
   $("samples").replaceChildren();
   $("charts").replaceChildren();
-  for (const field of answers) field.value = "";
+  if (collection) $("tool").value = "";
+  else for (const field of answers) field.value = "";
   back(0);
 };
-$("revise").onclick = () => back(10);
+$("revise").onclick = () =>
+  back(collection ? Math.min(reviewCount, pages.length - 1) : 10);
 function back(i) {
-  study.reset(i === 0);
+  study.reset(!collection && i === 0);
+  if (collection) $("scores").open = false;
   $("sharing").open = false;
   summaryLines = [];
   $("message").value = "";
@@ -279,9 +352,10 @@ function prepareMessage(scores, n, samples) {
     scores,
     input,
     symbols: symbols.slice(0, n),
+    ...(collection ? { scoredPrompt: symbols.slice(0, 12) } : {}),
   });
   summaryLines = [
-    "Inkling · C4 + F5 · " + (n === 12 ? "0–9 + N k" : "0–9") + " · " + input,
+    "Inkling · C4 + F5 · " + (n >= 12 ? "0–9 + N k" : "0–9") + " · " + input,
     "Model scores (%)",
   ];
   for (const [key, title, names] of traits) {
@@ -401,13 +475,21 @@ async function results(n) {
     );
     const drawings = pages.slice(0, n);
     const samples = drawings.map(pixels);
-    const scores = predict(drawings, null, samples);
+    const scores = predict(drawings, null, samples.slice(0, 12));
     $("description").textContent =
       n === 12
         ? "Only education uses N and k. Changes show percentage points (pp) from your digits alone."
         : "Your ten digits inform all four scores. Try N and k to see how the education scores change.";
     $("samples").replaceChildren(
-      ...pages.slice(0, n).map((_, i) => preview(i)),
+      ...pages.slice(0, n).map((_, i) => {
+        const img = preview(i);
+        if (!collection) return img;
+        const button = document.createElement("button");
+        button.setAttribute("aria-label", "Edit " + symbols[i]);
+        button.append(img, symbols[i]);
+        button.onclick = () => back(i);
+        return button;
+      }),
     );
     $("charts").replaceChildren(
       ...traits.map(([key, title, names]) =>
@@ -421,6 +503,18 @@ async function results(n) {
     );
     prepareMessage(scores, n, samples);
     $("revise").textContent = n === 10 ? "Try the letters →" : "Edit samples";
+    if (collection) {
+      reviewCount = n;
+      $("count").textContent = n + " characters";
+      $("description").textContent =
+        "Tap a sample to edit it. Export the most complete file for each set.";
+      $("revise").textContent =
+        n === english.length
+          ? "Add Turkish letters →"
+          : n === pages.length
+            ? "Edit samples"
+            : "Continue →";
+    }
     $("play").hidden = true;
     $("results").hidden = false;
     window.scrollTo(0, 0);
