@@ -705,11 +705,11 @@
             <span>Early fusion</span><span>Late fusion</span>
           </div>
           <div class="gate">
-            <strong>Recorded sex<small>Digits + letters</small></strong>
+            <strong>Recorded sex<small>Digits + D f</small></strong>
             <div><span style="width: 46.1%">46.1%</span><span>53.9%</span></div>
           </div>
           <div class="gate">
-            <strong>Age range<small>Digits + letters</small></strong>
+            <strong>Age range<small>Digits + D f U</small></strong>
             <div><span style="width: 45.8%">45.8%</span><span>54.2%</span></div>
           </div>
           <div class="gate">
@@ -938,9 +938,9 @@
         <div class="eyebrow"><b></b> 04 / The optional letters</div>
         <h2>Why <em>D, f and U?</em></h2>
         <p>
-          Start with ten digits. D and f were a promising short pair among nine
-          tablet prompts. Adding U helped M+ when we kept handedness on digits
-          alone. M did slightly better without U. You can stop at either point.
+          M and M+ use D and f alongside the digits for recorded sex. U can
+          change the age and education scores. Handedness always uses digits
+          alone. You can stop after the digits, after D and f, or after U.
         </p>
         <table class="numeric" aria-label="Optional letter comparison">
           <thead>
@@ -960,22 +960,30 @@
             </tr>
             <tr>
               <th scope="row">D f</th>
-              <td><strong>64.81%</strong></td>
+              <td>64.81%</td>
               <td>64.28%</td>
               <td>61.88%</td>
             </tr>
             <tr>
               <th scope="row">D f U</th>
-              <td>64.29%</td>
-              <td><strong>65.25%</strong></td>
+              <td><strong>64.99%</strong></td>
+              <td><strong>65.17%</strong></td>
               <td><strong>63.38%</strong></td>
             </tr>
           </tbody>
         </table>
         <p class="note">
           M and M+ show average balanced accuracy across the three tablet tasks.
+          Only the two age groups present in the tablet study were scored here.
           F5 shows education accuracy on 800 paper writers used for checkpoint
           selection. The phone dataset contains digits only.
+        </p>
+        <p>
+          When M+ used U for recorded sex, it labeled 60 of 215 male-labeled
+          samples female. Leaving U out reduced that count to 48, but it also
+          missed 48 of 165 female-labeled samples, up from 38. Balanced accuracy
+          changed from 74.53% to 74.29%. These repeated samples came from only
+          76 writers.
         </p>
         <h3>Should a capital U have a hook?</h3>
         <p>

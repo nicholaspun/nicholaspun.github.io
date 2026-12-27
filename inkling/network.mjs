@@ -288,7 +288,7 @@ export function network(meta, buffer) {
     }
     const style = !!meta.calibration;
     const dual = style || meta.architecture === "E12-P";
-    function classify(visuals, paths) {
+    function classify(visuals, paths, { legacyFullSex = false } = {}) {
       if (
         visuals.length !== paths.length ||
         !(style ? [10, 12, 13] : [10]).includes(paths.length)
@@ -307,7 +307,7 @@ export function network(meta, buffer) {
         ].entries())
           streams.push(streams[i].map((v) => norm(dense(v, name))));
       }
-      // Token transforms are per character. Reuse them for both prompt lengths.
+      // Token transforms are per character. Reuse them for all three prompt lengths.
       const tokens = streams.map((stream) => stream.map(transform));
       const mixed = dual
         ? paths.map((_, d) => transform(fuse(streams.map((s) => s[d]))))
@@ -335,6 +335,9 @@ export function network(meta, buffer) {
         };
       }
       const result = readout(paths.length);
+      // The thirteenth character, U, belongs to age and education only.
+      // Replay older research exports with their original 13-character readout.
+      if (paths.length === 13 && !legacyFullSex) result.sex = readout(12).sex;
       if (paths.length > 10) result.hand = readout(10).hand;
       return result;
     }

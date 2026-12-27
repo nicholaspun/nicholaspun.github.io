@@ -1,5 +1,5 @@
-import { setupStudy } from "./study.mjs?v=six1";
-import { network, motion, calibratedHand } from "./network.mjs?v=six1";
+import { setupStudy } from "./study.mjs?v=split1";
+import { network, motion, calibratedHand } from "./network.mjs?v=split1";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
@@ -380,6 +380,7 @@ function prepareMessage(scores, n, samples) {
     "0–9" + (scored.length > 10 ? " + " + [...scored.slice(10)].join(" ") : "");
   study.prepare({
     motionModel: selected,
+    sexPrompt: scored.slice(0, selected === "M" || selected === "M+" ? 12 : 10),
     drawings: pages.slice(0, n),
     samples,
     scores,
@@ -403,7 +404,13 @@ function prepareMessage(scores, n, samples) {
         row("Education 0–9", scores.baseline),
         row("Education " + prompt, scores.education),
       );
-    } else summaryLines.push(row(title, scores[key]));
+    } else if (
+      key === "sex" &&
+      scored.length === 13 &&
+      (selected === "M" || selected === "M+")
+    )
+      summaryLines.push(row(title + " 0–9 + D f", scores[key]));
+    else summaryLines.push(row(title, scores[key]));
   }
   updateMessage();
 }
@@ -534,10 +541,11 @@ function showModel(name, ensemble) {
     $("description").textContent =
       n === 10
         ? "All four scores use your digits. Try D, f and U to compare."
-        : letters +
-          (isStyle
-            ? " also inform recorded sex, age and education. Handedness uses digits only."
-            : " only inform education.") +
+        : (isStyle
+            ? "D and f inform recorded sex, age and education. " +
+              (n === 13 ? "U only affects age and education. " : "") +
+              "Handedness uses digits only."
+            : letters + " only inform education.") +
           " Education changes are in percentage points (pp) from digits alone.";
   }
   $("charts").replaceChildren(
