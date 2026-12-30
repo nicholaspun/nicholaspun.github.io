@@ -1,0 +1,62 @@
+{
+  "architecture": "GAN16-anchor",
+  "seed": 42,
+  "fold": 0,
+  "alphabet": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "tensors": {
+    "prob": [
+      0,
+      496
+    ],
+    "center": [
+      496,
+      48112
+    ],
+    "basis": [
+      48608,
+      577344
+    ],
+    "starts": [
+      625952,
+      15872
+    ],
+    "char.weight": [
+      641824,
+      1488
+    ],
+    "shape.0.weight": [
+      643312,
+      18304
+    ],
+    "shape.0.bias": [
+      661616,
+      128
+    ],
+    "shape.2.weight": [
+      661744,
+      2560
+    ],
+    "shape.2.bias": [
+      664304,
+      20
+    ],
+    "clock.0.weight": [
+      664324,
+      22400
+    ],
+    "clock.0.bias": [
+      686724,
+      128
+    ],
+    "clock.2.weight": [
+      686852,
+      4224
+    ],
+    "clock.2.bias": [
+      691076,
+      33
+    ]
+  },
+  "size": 691109,
+  "sha256": "9e24f62f8161090285e9c600f95136a758d209a4dc8f1e12eb02a1784e9d65c2"
+}

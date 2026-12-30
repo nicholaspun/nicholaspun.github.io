@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Generate handwriting · Inkling</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css?v=p19a" />
+    <link rel="stylesheet" href="./generate.css" />
+    <script type="module" src="./generate.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand"
+        ><svg viewBox="0 0 56 36" aria-hidden="true">
+          <path
+            d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"
+          /></svg
+        >Inkling</a
+      >
+      <nav>
+        <a href="./">Draw your own</a
+        ><a href="./research.html#strokes">Research</a>
+      </nav>
+    </header>
+    <main>
+      <div class="eyebrow"><b></b> The handwriting generator</div>
+      <div class="lead">
+        <h1>From labels to <em>ink.</em></h1>
+        <p>
+          Give GAN16 a few clues and watch it write. Then see which labels a
+          second model can recover from the strokes alone.
+        </p>
+      </div>
+      <div class="workbench">
+        <section class="controls" aria-label="Generator settings">
+          <fieldset disabled id="settings">
+            <legend>Requested labels</legend>
+            <div id="labels"></div>
+            <label class="tick"
+              ><input type="checkbox" id="lock" checked /> Lock writer
+              style</label
+            >
+            <p class="hint" id="lockHint">
+              Changing labels keeps the same random choices for every character.
+            </p>
+            <button class="primary" id="new">Generate another writer</button>
+          </fieldset>
+        </section>
+        <section class="sheet" aria-label="Generated handwriting">
+          <div class="tools">
+            <div class="eyebrow" id="writer" aria-live="polite">
+              Loading GAN16…
+            </div>
+            <div class="transport">
+              <select id="speed" aria-label="Playback speed">
+                <option value="1">1×</option>
+                <option value="3" selected>3×</option>
+                <option value="6">6×</option>
+              </select>
+              <button id="playback" disabled>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M6 4L16 10L6 16Z" /></svg
+                ><span>Play all</span>
+              </button>
+            </div>
+          </div>
+          <div id="sheet"></div>
+          <div class="foot">
+            <p class="hint">Select a character to replay it.</p>
+            <label id="compare" hidden class="tick"
+              ><input id="overlay" type="checkbox" /> Show previous in
+              orange</label
+            >
+          </div>
+        </section>
+      </div>
+      <p id="failure" role="alert" hidden>
+        Couldn’t load GAN16. <a href="./generate.html">Try again</a>
+      </p>
+      <section class="reader">
+        <div class="readIntro">
+          <div>
+            <div class="eyebrow"><b></b> Read it back</div>
+            <h2>What does P19-E see?</h2>
+            <p>
+              It gets the same twelve drawings as the original experiment —
+              <strong>0–9, p and N</strong>. Your requested labels stay hidden
+              from the reader.
+            </p>
+          </div>
+          <button class="primary" id="read" disabled>Run P19-E</button>
+        </div>
+        <p id="status" role="status"></p>
+        <div id="results" hidden></div>
+      </section>
+      <p class="note">
+        <strong>These are synthetic samples.</strong> A label can change the
+        pen’s movement without making the result recognizable to P19-E. We have
+        no real touchscreen education labels to check that connection. Both
+        models run in your browser and nothing you choose is uploaded.
+        <a href="./research.html#strokes">How the generator works →</a>
+      </p>
+    </main>
+    <dialog id="detail" aria-labelledby="symbol">
+      <div class="tools">
+        <h2 id="symbol"></h2>
+        <button class="plain" id="close" aria-label="Close character">×</button>
+      </div>
+      <canvas id="zoom" width="640" height="640"></canvas>
+      <div class="tools">
+        <span class="hint" id="timing"></span
+        ><button id="replay">Replay</button>
+      </div>
+    </dialog>
+  </body>
+</html>
