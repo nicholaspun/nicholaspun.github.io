@@ -6,21 +6,21 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · A handwriting experiment</title>
-<link rel="stylesheet" href="./style.css?v=six1">
+<link rel="stylesheet" href="./style.css?v=p19a">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs?v=split1"></script>
+<script type="module" src="./app.mjs?v=p19a"></script>
 </head>
-<body>
+<body data-shared-prompt>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
 <main>
 <section id="play">
 <div class="intro">
 <div class="eyebrow"><b></b> A handwriting experiment</div>
 <h1>What does your<br><em>handwriting</em> say?</h1>
-<p class="summary">Write the digits 0–9, then try D, f and U. Explore what shape and rhythm suggest about age, handedness, recorded sex and education.</p>
+<p class="summary">Write 0–9, then try lowercase p and uppercase N. Explore what shape and rhythm suggest about age, handedness, recorded sex and education.</p>
 <p class="caution">For curiosity only. Try a finger or stylus. Mouse results are less certain.</p>
 <p class="caution" id="paired" hidden></p>
-<div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">3 optional letters</span></div>
+<div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">2 optional letters</span></div>
 <div id="strip" aria-label="Your samples"></div>
 <p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h12v9H4zM6 8V6a4 4 0 1 1 8 0v2M10 11v3"/></svg>Inkling never uploads your drawings.</p>
 </div>
@@ -39,12 +39,13 @@
 <h1>In your <em>hand.</em></h1>
 <p id="description"></p>
 <div id="samples"></div>
-<aside><b>Read these as experimental scores.</b> The motion studies used fingers and styluses. Schooling scores come from paper samples and can be misleading on screens.</aside>
+<aside><b>Read these as experimental scores.</b> The motion studies used fingers and styluses. Only the paper samples had education labels, so we can’t check that estimate on screens.</aside>
 <div class="compare-model">
 <div class="model-row">
-<strong>Motion model</strong>
-<div class="model-toggle" role="group" aria-label="Motion model">
+<strong>Model</strong>
+<div class="model-toggle" role="group" aria-label="Model">
 <button type="button" data-model="M+" aria-pressed="true">M+</button>
+<button type="button" data-model="P19-E" aria-pressed="false">P19-E</button>
 <button type="button" data-model="M" aria-pressed="false">M</button>
 <button type="button" data-model="E12-P" aria-pressed="false">E12-P</button>
 <button type="button" data-model="C4" aria-pressed="false">C4</button>
@@ -54,7 +55,7 @@
 </div>
 <div id="charts"></div>
 <p class="caution">These are model scores for categories in the training data. They can reflect how you drew on this screen and cannot establish your identity or schooling.</p>
-<p class="caution"><a href="./research.html" target="_blank" rel="noopener noreferrer">How accurate is Inkling? Read the research ↗</a></p>
+<p class="caution"><a href="./summary.html" target="_blank" rel="noopener noreferrer">How accurate is Inkling? See the results ↗</a></p>
 <details class="share-panel" name="exports" id="study">
 <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4"/></svg>Export research data</summary>
 <div class="share-body">
@@ -106,13 +107,13 @@
 </main>
 <dialog id="details" aria-labelledby="about"><form method="dialog"><button class="plain" aria-label="Close">×</button></form>
 <h2 id="about">How it works</h2>
-<p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9 you can stop, or add uppercase D and lowercase f. Finish with uppercase U if you like. Write it naturally, with or without a hook.</p>
-<p>M+ and M read the finished shape, movement direction and distance, and rhythm. Each also learns a view of your writing style from each input. M+ reduces the training weight of left-handed examples. All four options average 15 models. Compare them on the same drawings.</p>
-<p>All four learned from adults writing digits with a finger in <a href="https://github.com/PhilipCorr/numeral-gesture-dataset">Numeral Gestures</a>. M and M+ also learned from adults using a stylus in <a href="https://github.com/CognitiveModeling/DigiLeTs">DigiLeTs</a>. The studies recorded sex or gender differently. These scores cannot establish gender identity.</p>
-<p>Handedness always uses digits alone. M and M+ use D and f for recorded sex and age. Adding U can change only age and education. Three F5 image models score education separately. We lack touchscreen education labels to check that score.</p>
+<p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9, stop for a first result or add lowercase p and uppercase N. Every model reads the same set for all four scores.</p>
+<p>M+ and M read the finished shape, movement direction and distance, and rhythm. Each also learns a view of your writing style from each input. M+ reduces the training weight of left-handed examples. Each motion estimate averages 15 models. Compare them on the same drawings.</p>
+<p>All five learned from adults writing digits with a finger in <a href="https://github.com/PhilipCorr/numeral-gesture-dataset">Numeral Gestures</a>. M, M+ and P19-E also learned from adults using a stylus in <a href="https://github.com/CognitiveModeling/DigiLeTs">DigiLeTs</a>. The studies recorded sex or gender differently. These scores cannot establish gender identity.</p>
+<p>P19-E combines shape, movement and timing in one model for all four estimates. The other choices use F5 to score education from images alone. We have no touchscreen education labels to verify either approach. Compare the <a href="./summary.html#model-p19">P19-E architecture</a> with the others.</p>
 <p>These categories do not describe everyone. The percentages are model outputs, not verified probabilities about you. Don’t use them to make decisions about people.</p>
 <p>There are no accounts, analytics or drawing uploads. You can export a research file on the results screen. Only share it if you want your handwriting used for training and evaluation. Refresh clears this tab’s samples. Your browser downloads the model files from the site.</p>
-<p><a href="./research.html" target="_blank" rel="noopener noreferrer">Research findings and model timeline ↗</a></p>
+<p><a href="./summary.html" target="_blank" rel="noopener noreferrer">Results and architecture ↗</a> · <a href="./research.html" target="_blank" rel="noopener noreferrer">Research timeline ↗</a></p>
 <p class="citation">Research demo based on <a href="https://arxiv.org/abs/2612.07856" target="_blank" rel="noopener noreferrer">MFHD by Mehmet Tutar and Serdar Ciftci</a>. Inspired by <a href="https://numbers.hitorikoubou.com/" target="_blank" rel="noopener noreferrer">Number Tells</a>.</p>
 </dialog>
 </body></html>

@@ -785,3 +785,12 @@ aside {
   .model-toggle { width: 100%; }
   .model-toggle button { min-width: 0; flex: 1; padding: 9px 4px; }
 }
+
+body[data-shared-prompt] :is(#strip, #samples) {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+body[data-shared-prompt] #strip button:nth-last-child(3) { border-style: solid; }
+@media (max-width: 520px) {
+  body[data-shared-prompt] .model-toggle button { padding-inline: 1px; font-size: 14px; }
+  body[data-shared-prompt] [data-model="P19-E"] { flex: 1.35; }
+}

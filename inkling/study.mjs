@@ -137,7 +137,16 @@ export function setupStudy({ traits, answers, strokeInfo }) {
       labels: Object.fromEntries(
         traits.map(([key], i) => [key, answers[i].value || null]),
       ),
-      models: { motion: result.motionModel, image: "F5" },
+      models: {
+        motion: result.motionModel,
+        image: result.motionModel === "P19-E" ? "P19-E" : "F5",
+      },
+      ...(result.handPrompt
+        ? { hand_prompt: result.handPrompt, education_prompt: symbols }
+        : {}),
+      ...(scores.handBaseline
+        ? { digits_only_hand: Array.from(scores.handBaseline) }
+        : {}),
       classes: Object.fromEntries(traits.map(([key, , names]) => [key, names])),
       predictions: Object.fromEntries(
         traits.map(([key]) => [key, Array.from(scores[key])]),
@@ -216,7 +225,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
         data.input +
         " · " +
         data.motionModel +
-        " + F5 · JSON";
+        (data.motionModel === "P19-E" ? " · JSON" : " + F5 · JSON");
       clearConsent();
     },
     reset(restart) {

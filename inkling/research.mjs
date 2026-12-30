@@ -1,3 +1,4 @@
+import { drawArchitecture } from "./architecture.mjs";
 import { motion } from "./network.mjs?v=six1";
 const $ = (id) => document.getElementById(id);
 const blue = "#354bc9",
@@ -103,7 +104,7 @@ point.addEventListener("input", () => {
   display("path");
 });
 let architecture = "mplus";
-const selectedPoint = { mplus: 8, m: 8, e12p: 8, c4: 14 };
+const selectedPoint = { p19: 8, mplus: 8, m: 8, e12p: 8, c4: 14 };
 const cartesianText = [
   "Cartesian coordinates · x and y",
   "Where was the finger?",
@@ -357,16 +358,7 @@ function chooseArchitecture(name) {
     b.setAttribute("aria-pressed", String(b.dataset.architecture === name));
   for (const item of document.querySelectorAll("[data-for]"))
     item.hidden = !item.dataset.for.split(" ").includes(name);
-  if (name === "m" || name === "mplus") {
-    $("styleName").textContent = name === "m" ? "M" : "M+";
-    const gate = document.querySelector(
-      '.architecture[data-for~="m"] .gate:last-of-type',
-    );
-    const value = name === "m" ? 55.5 : 55.4;
-    const [early, late] = gate.querySelectorAll("span");
-    early.style.width = early.textContent = value + "%";
-    late.textContent = (100 - value).toFixed(1) + "%";
-  }
+  drawArchitecture(name);
   const c4 = name === "c4";
   document.querySelector('[data-view="path"]').textContent = c4
     ? "Cartesian path"
@@ -386,7 +378,8 @@ for (const button of architectureButtons) {
   });
 }
 function fromAnchor() {
-  if (location.hash === "#model-c4") chooseArchitecture("c4");
+  if (location.hash === "#model-p19") chooseArchitecture("p19");
+  else if (location.hash === "#model-c4") chooseArchitecture("c4");
   else if (location.hash === "#model-e12p") chooseArchitecture("e12p");
   else chooseArchitecture(location.hash === "#model-m" ? "m" : "mplus");
 }
@@ -451,3 +444,103 @@ function select() {
 $("length").addEventListener("input", select);
 select();
 $("plot").hidden = false;
+
+// Mean softmax gates of the 15 P19-E readers, indexed by character, trait and view.
+const styleGates = [
+  [
+    [18.2, 24.8, 13.8, 43.3],
+    [19.9, 24.0, 22.8, 33.3],
+    [23.4, 41.8, 12.1, 22.7],
+    [34.2, 24.9, 12.2, 28.6],
+  ],
+  [
+    [15.3, 19.4, 27.1, 38.2],
+    [18.4, 23.1, 34.8, 23.8],
+    [20.3, 25.4, 22.5, 31.8],
+    [19.8, 17.2, 28.6, 34.3],
+  ],
+  [
+    [14.7, 23.6, 25.3, 36.5],
+    [16.2, 20.5, 30.7, 32.5],
+    [23.0, 24.2, 26.0, 26.9],
+    [21.7, 19.1, 21.5, 37.6],
+  ],
+  [
+    [22.0, 19.6, 27.4, 31.0],
+    [25.5, 25.6, 23.5, 25.4],
+    [26.5, 22.4, 20.7, 30.5],
+    [39.1, 18.8, 19.2, 23.0],
+  ],
+  [
+    [18.5, 20.4, 27.9, 33.2],
+    [23.2, 21.1, 26.6, 29.1],
+    [23.0, 22.7, 28.3, 26.0],
+    [25.8, 17.3, 27.4, 29.4],
+  ],
+  [
+    [17.6, 21.4, 24.6, 36.4],
+    [18.4, 24.9, 21.4, 35.3],
+    [23.3, 31.0, 15.9, 29.8],
+    [39.6, 18.5, 16.9, 25.0],
+  ],
+  [
+    [17.6, 29.0, 14.5, 38.9],
+    [25.3, 24.3, 19.0, 31.4],
+    [29.8, 25.9, 20.4, 23.9],
+    [42.1, 22.6, 10.8, 24.5],
+  ],
+  [
+    [14.8, 25.4, 27.0, 32.8],
+    [19.0, 19.9, 26.7, 34.3],
+    [16.1, 30.2, 18.9, 34.8],
+    [26.4, 21.6, 21.4, 30.5],
+  ],
+  [
+    [21.7, 26.3, 20.1, 31.9],
+    [20.9, 20.8, 22.9, 35.4],
+    [28.1, 22.9, 18.2, 30.8],
+    [34.7, 18.9, 13.8, 32.5],
+  ],
+  [
+    [14.6, 20.7, 20.5, 44.3],
+    [26.8, 18.0, 22.8, 32.3],
+    [27.2, 26.7, 18.3, 27.8],
+    [23.9, 16.2, 20.0, 39.9],
+  ],
+  [
+    [18.0, 26.8, 22.4, 32.8],
+    [18.1, 36.1, 17.4, 28.4],
+    [20.6, 35.2, 19.2, 24.9],
+    [19.2, 37.4, 19.5, 23.9],
+  ],
+  [
+    [22.8, 26.3, 21.2, 29.7],
+    [30.7, 24.4, 22.7, 22.2],
+    [20.8, 32.3, 19.6, 27.3],
+    [27.0, 26.1, 22.0, 24.9],
+  ],
+];
+let symbol = "p",
+  trait = 1;
+function drawWeights() {
+  const values = styleGates["0123456789pN".indexOf(symbol)][trait];
+  $("styleWeights").replaceChildren(
+    ...["Shape", "Polar motion", "Rhythm", "Joint motion"].map((label, i) => {
+      const el = document.createElement("div");
+      const bar = document.createElement("i");
+      bar.style.setProperty("--weight", values[i] + "%");
+      const value = document.createElement("b");
+      value.textContent = values[i].toFixed(1) + "%";
+      el.append(label, bar, value);
+      return el;
+    }),
+  );
+}
+options("glyph", (g) => {
+  symbol = g;
+  drawWeights();
+});
+options("trait", (t) => {
+  trait = Number(t);
+  drawWeights();
+});

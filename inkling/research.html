@@ -8,15 +8,16 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Research findings · Inkling</title>
+    <title>How we got here · Inkling</title>
     <meta
       name="description"
       content="How Inkling evolved from recognizing digits on paper to studying the shape, path and rhythm of handwriting on a phone."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
-    <link rel="stylesheet" href="./research.css?v=pairs1" />
-    <script type="module" src="./research.mjs?v=six1"></script>
+    <link rel="stylesheet" href="./research.css?v=p19a" />
+    <script type="module" src="./journal.mjs"></script>
+    <link rel="stylesheet" href="./journal.css" />
   </head>
   <body>
     <header>
@@ -26,1079 +27,1246 @@
             d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"
           /></svg
         >Inkling</a
-      ><a class="try" href="./">Try it yourself <span>↗</span></a>
+      ><a class="try" href="./summary.html"
+        >Results &amp; models <span>↗</span></a
+      >
     </header>
-    <main>
-      <div class="lead">
-        <div>
-          <div class="eyebrow"><b></b> Research findings</div>
-          <h1>What can <em>ten digits</em> tell&nbsp;us?</h1>
-          <p>
-            We asked a model to learn about the person behind the numbers. Then
-            we checked what happened when the same person drew them with a
-            different finger. Our latest models, M and M+, also learned from
-            stylus writing. We tested what happened when we added three letters.
-          </p>
-        </div>
-        <figure class="dots">
-          <figcaption aria-live="polite">
-            <strong id="changed">96</strong> of 251 people
-            <span id="fingerLabel">got a different age estimate.</span>
-          </figcaption>
-          <svg id="people" viewBox="0 0 350 126" aria-hidden="true"></svg>
-          <div
-            class="switch"
-            role="group"
-            aria-label="Compare index finger and thumb"
-            hidden
-          >
-            <button aria-pressed="true" data-finger="age">Age</button>
-            <button aria-pressed="false" data-finger="sex">Recorded sex</button>
-            <button aria-pressed="false" data-finger="hand">Handedness</button>
+    <main id="timeline">
+      <div class="title">
+        <div class="eyebrow"><b></b> Research timeline · December 2026</div>
+        <h1>From ink to motion <em>and back.</em></h1>
+        <p>
+          We started by asking how much you can learn about a writer from ten
+          digits. Halfway through, we turned the question around. If we told a
+          model about a writer, could it draw a convincing alphabet?
+        </p>
+        <a href="./summary.html">See the results and explore the models ↗</a>
+        <div id="evolution">
+          <div class="tools">
+            <label
+              >Follow one character
+              <select aria-label="Character across generations"></select></label
+            ><button type="button">Replay all at ¼ speed</button>
           </div>
-          <p class="note">
-            Each dot represents one writer scored by M+. Orange marks a change
-            in the model’s top choice between index finger and thumb.
-          </p>
-        </figure>
+          <div class="strip"></div>
+          <small
+            >Select a drawing to see the experiment. These synthetic examples
+            share a character, but each study had its own inputs and
+            goals.</small
+          >
+        </div>
       </div>
-      <nav aria-label="Research sections">
-        <a href="#findings">Results</a><a href="#timeline">Timeline</a
-        ><a href="#model">Inside the model</a><a href="#letters">D, f and U</a
-        ><a href="#data">Data &amp; limits</a>
-      </nav>
-
-      <section id="findings">
-        <div class="eyebrow"><b></b> 01 / Phone results</div>
-        <h2>Handedness was easiest to predict.</h2>
-        <p>
-          We selected two sets of 0–9 for each of 251 adults in the
-          <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
-            >Numeral Gestures study</a
-          >, one drawn with an index finger and one with a thumb. We replayed
-          all 502 sets with all four models in a browser, scoring each writer
-          only with models trained on other people.
-        </p>
-        <figure class="bars">
-          <figcaption>
-            <span>M+ · Balanced accuracy</span
-            ><span class="note"><i></i> Random guessing</span>
-          </figcaption>
-          <div class="measure">
-            <span>Handedness</span>
-            <div
-              class="track"
-              style="--level: 79.9%; --chance: 50%"
-              aria-hidden="true"
-            ></div>
-            <strong>79.9%</strong>
-          </div>
-          <div class="measure">
-            <span>Recorded sex</span>
-            <div
-              class="track"
-              style="--level: 68.6%; --chance: 50%"
-              aria-hidden="true"
-            ></div>
-            <strong>68.6%</strong>
-          </div>
-          <div class="measure">
-            <span>Age range</span>
-            <div
-              class="track"
-              style="--level: 56.2%; --chance: 33.33%"
-              aria-hidden="true"
-            ></div>
-            <strong>56.2%</strong>
-          </div>
-          <p class="note">
-            Random guessing averages 50% for two choices and 33.3% for three age
-            ranges. These figures describe groups of writers. The bars you see
-            after drawing are scores for your individual sample.
-          </p>
-        </figure>
-        <p>
-          Balanced accuracy gives each category equal weight. M+ matched 94.4%
-          of right-handed samples and 65.5% of left-handed samples. The average
-          of those two rates is 79.9%. Only 29 people in the study were
-          left-handed.
-        </p>
-        <h3>Same drawings, four models</h3>
-        <p>
-          M and M+ had the highest recorded sex accuracy. E12-P led for age and
-          handedness. Changing fingers changed the top age estimate for 96
-          people with M+, 97 with M, 100 with E12-P and 95 with C4.
-        </p>
-        <table
-          id="comparison"
-          aria-label="Browser balanced accuracy on the same 502 digit sets"
-        >
-          <thead>
-            <tr>
-              <th scope="col">Task</th>
-              <th scope="col" style="text-align: right">C4</th>
-              <th scope="col">E12-P</th>
-              <th scope="col">M</th>
-              <th scope="col">M+</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Handedness</th>
-              <td>80.1%</td>
-              <td><strong>82.4%</strong></td>
-              <td>80.1%</td>
-              <td>79.9%</td>
-            </tr>
-            <tr>
-              <th scope="row">Recorded sex</th>
-              <td>65.3%</td>
-              <td>67.7%</td>
-              <td><strong>68.6%</strong></td>
-              <td><strong>68.6%</strong></td>
-            </tr>
-            <tr>
-              <th scope="row">Age range</th>
-              <td>55.3%</td>
-              <td><strong>57.1%</strong></td>
-              <td>56.2%</td>
-              <td>56.2%</td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          Switch between all four on the same drawings. M+ adjusts how much
-          left-handed examples count during training. Education stays on F5.
-          Neither digital study has education labels.
-        </p>
-        <details>
-          <summary>See how often M+ recognized each group</summary>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Study label</th>
-                <th scope="col">Matched samples</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Right-handed</th>
-                <td>94.4%</td>
-              </tr>
-              <tr>
-                <th scope="row">Left-handed</th>
-                <td>65.5%</td>
-              </tr>
-              <tr>
-                <th scope="row">Female</th>
-                <td>66.0%</td>
-              </tr>
-              <tr>
-                <th scope="row">Male</th>
-                <td>71.1%</td>
-              </tr>
-              <tr>
-                <th scope="row">18–24 years</th>
-                <td>62.7%</td>
-              </tr>
-              <tr>
-                <th scope="row">25–44 years</th>
-                <td>32.7%</td>
-              </tr>
-              <tr>
-                <th scope="row">45 years and older</th>
-                <td>73.3%</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="reading">
+        <aside aria-label="Chapters">
+          <label hidden id="jump"
+            >Chapter
+            <select aria-label="Jump to a chapter"></select
+          ></label>
+          <a class="major" href="#paper">Paper</a
+          ><a class="major" href="#motion">Motion</a
+          ><a class="major" href="#reverse">The generator</a
+          ><a class="minor" href="#first">Reconstruction</a
+          ><a class="minor" href="#clock">Timing</a
+          ><a class="minor" href="#alphabet">Writer style</a
+          ><a class="minor" href="#strokes">Stroke planning</a
+          ><a class="minor" href="#latent">Latent deltas</a
+          ><a class="minor" href="#compression">PCA and VAEs</a
+          ><a class="minor" href="#student">Synthetic training</a
+          ><a class="minor" href="#decoder">Decoder losses</a
+          ><a class="major" href="#reader">One reader</a
+          ><a class="minor" href="#fusion">Extra fusion</a
+          ><a class="minor" href="#prompt">The prompt</a
+          ><a class="major" href="#next">Open questions</a>
+        </aside>
+        <article>
+          <div class="chapter" id="paper"><b></b> 01 / Paper</div>
+          <h2>What stays the same across ten digits?</h2>
           <p>
-            The middle age range was particularly difficult. The model matched
-            about a third of the samples from people aged 25–44.
+            If you write a 2 and I write a 2, a good digit recognizer should
+            ignore the differences between our drawings. Those differences were
+            exactly what interested us. Would some of them show up again when we
+            each wrote a 7?
           </p>
-        </details>
-        <h3 id="devices">What changed on a tablet?</h3>
-        <p>
-          We also ran a separate research comparison on 502 phone and 380 tablet
-          sets of digits. We averaged balanced accuracy across three tasks, then
-          gave both devices equal weight. The phone numbers here use the
-          research renderer. The table above uses Chrome.
-        </p>
-        <table class="numeric" aria-label="Research comparison on ten digits">
-          <thead>
-            <tr>
-              <th>Model</th>
-              <th>Phone</th>
-              <th>Tablet</th>
-              <th>Mean</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">C4</th>
-              <td>67.18%</td>
-              <td>58.08%</td>
-              <td>62.63%</td>
-            </tr>
-            <tr>
-              <th scope="row">E12-P</th>
-              <td><strong>69.32%</strong></td>
-              <td>54.79%</td>
-              <td>62.05%</td>
-            </tr>
-            <tr>
-              <th scope="row">M</th>
-              <td>68.84%</td>
-              <td>62.41%</td>
-              <td>65.63%</td>
-            </tr>
-            <tr>
-              <th scope="row">M+</th>
-              <td>68.71%</td>
-              <td><strong>62.93%</strong></td>
-              <td><strong>65.82%</strong></td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          The gap between M+ and M was small. A 95% interval for the difference
-          ran from −0.94 to +1.24 percentage points. Only M and M+ trained on
-          other tablet writers. The tablet study used a gender label as a proxy
-          for recorded sex and covered two age bands instead of three. The two
-          groups had different writers, so these scores cannot isolate the
-          effect of the device.
-        </p>
-        <h3>Why M+ opens first</h3>
-        <p>
-          M+ called fewer right-handed samples left-handed. In the Chrome phone
-          replay, those errors fell from 31 for M to 25 for M+ out of 444. M+
-          recognized 38 of 58 left-handed samples, one fewer than M. On tablets,
-          false left calls fell from 87 to 46 out of 335. The cost was lower
-          recall for left-handed samples, from 48.9% to 40.0%. Just nine
-          left-handed writers contributed those 45 samples. Switch to M to see
-          how much the tradeoff changes your result.
-        </p>
-      </section>
-
-      <section id="timeline">
-        <div class="eyebrow"><b></b> 02 / Model timeline</div>
-        <h2>From paper to <em>motion.</em></h2>
-        <p>
-          We started by asking whether a single handwritten digit carried a
-          useful clue. The turning point came when we tried a model trained on
-          paper with a different group of people writing on phones.
-        </p>
-        <ol class="story">
-          <li>
-            <time datetime="2026-12-24">24 Dec 2026</time>
-            <div>
-              <h3>Start with a single digit</h3>
-              <p>
-                A small convolutional network recognized the digit itself about
-                99% of the time. Predicting the writer’s education category from
-                one digit was harder. The first model trained on two traits
-                reached 45% on paper. When we shuffled the writers’ labels
-                before training, education fell to the 25% chance level.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-24">24 Dec 2026</time>
-            <div>
-              <h3>Give the model a whole set</h3>
-              <p>
-                We kept that model fixed and averaged its predictions across ten
-                different digits. Education accuracy rose from 45.0% to 56.2% on
-                the same 2,000 validation writers. That’s why the experiment
-                starts with all ten digits.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-24">24 Dec 2026</time>
-            <div>
-              <h3>Learn what to combine</h3>
-              <p>
-                We tried attention, a Transformer and a small network that
-                processes each digit separately. The simpler network had the
-                lowest average validation loss in a nine-run comparison. We kept
-                its approach of learning features for each character, then
-                averaging them.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Try the alphabet</h3>
-              <p>
-                We trained on 68 symbols and looked for letters that added
-                information to the digits. Among letters also used in English,
-                uppercase N and lowercase k came first. They became the two
-                optional prompts in Inkling.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Move from paper to a screen</h3>
-              <p>
-                On phone drawings, the paper model’s original gender classifier
-                picked “male” for 487 of 502 samples. Against the phone study’s
-                recorded sex labels, it scored 49.7% balanced accuracy. Both the
-                writing surface and the population changed, and the studies used
-                different labels for sex and gender. We retired that classifier
-                from the demo.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Keep the movement</h3>
-              <p>
-                In a parallel study, we trained on phone recordings and
-                separated the finished shape, the path of the finger and its
-                rhythm. Combining all three gave us our first three-stream
-                model, C4. Education stayed separate because the phone
-                recordings had no schooling labels.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Find out what breaks</h3>
-              <p>
-                Adding one simulated pause of 40–120 milliseconds to each digit
-                cut balanced accuracy for age from 53.87% to 43.35%. Training
-                with pauses recovered about half that loss. On the original
-                recordings, handedness fell by two points, though that
-                difference could be due to chance. We kept the original model.
-              </p>
-              <details>
-                <summary>
-                  Why these numbers differ from the browser results
-                </summary>
-                <p>
-                  The pause experiment used C4 and averaged balanced accuracy
-                  across individual training runs. The browser averages model
-                  scores before picking a category and draws the image with a
-                  different renderer. Both tests used the same writers.
-                </p>
-                <p>
-                  We also tried 96 settings for the layers that combine the
-                  three inputs. Across 5,760 training fits, the selected
-                  settings tied the original at 66.79% mean balanced accuracy
-                  across the three tasks, rounded to two decimals.
-                </p>
-              </details>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Combine the clues twice</h3>
-              <p>
-                Does a slow stroke matter more on a particular digit? E12-P
-                compares shape, movement and rhythm within each digit and across
-                the whole set. It also tracks the direction and length of each
-                movement. Across the three tasks, mean balanced accuracy rose
-                from 66.79% with C4 to 68.93% with E12-P in the training study.
-              </p>
-              <p>
-                Adding another view of the path, fine-tuning the encoders and
-                searching 24 training recipes gave no clear further gain. We
-                chose the original E12-P for the first comparison. We still need
-                to check it on new writers and devices.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Try both on the same handwriting</h3>
-              <p>
-                We first made E12-P the default and kept C4 in the results
-                screen. Switching changes how Inkling reads the same ten digits.
-                It keeps the drawing, its timing and the separate education
-                model fixed. A change in the top score shows where the models
-                disagree.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Look for style across characters</h3>
-              <p>
-                We added a second view of shape, direction and rhythm. During
-                training we encouraged the style features of different
-                characters by the same writer to resemble each other. M keeps
-                the original features alongside these three learned views.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time datetime="2026-12-26">26 Dec 2026</time>
-            <div>
-              <h3>Change how mistakes count</h3>
-              <p>
-                We softened the extra weight for left-handed examples to make
-                M+. Both models adjust the strength of the final hand score
-                without changing which hand wins. We also added D, f and U,
-                keeping handedness on digits alone.
-              </p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <section id="model">
-        <span id="model-m" class="model-anchor"></span
-        ><span id="model-mplus" class="model-anchor"></span
-        ><span id="model-c4" class="model-anchor"></span
-        ><span id="model-e12p" class="model-anchor"></span>
-        <div class="eyebrow"><b></b> 03 / Inside the models</div>
-        <h2>One seven, <em>three views.</em></h2>
-        <p>
-          Imagine drawing a seven, lifting your finger and adding a crossbar.
-          All four models see the finished shape and where you slowed down.
-          Switch models to see how each represents your path.
-        </p>
-        <div id="architectureChoice" hidden>
-          <strong>Architecture</strong>
-          <div class="switch" role="group" aria-label="Choose a model diagram">
-            <button aria-pressed="true" data-architecture="mplus">M+</button>
-            <button aria-pressed="false" data-architecture="m">M</button>
-            <button aria-pressed="false" data-architecture="e12p">E12-P</button>
-            <button aria-pressed="false" data-architecture="c4">C4</button>
-          </div>
-        </div>
-        <figure class="diagram">
+          <p>
+            We began with the scans in the first row. The other two datasets
+            entered later, when we wanted to see what happened between touching
+            the screen and lifting a finger.
+          </p>
           <div
-            class="switch"
-            role="group"
-            aria-label="Inspect a model input"
-            hidden
+            class="tab"
+            tabindex="0"
+            role="region"
+            aria-label="Comparison table"
           >
-            <button aria-pressed="false" data-view="image">Shape</button>
-            <button aria-pressed="true" data-view="path">Polar motion</button>
-            <button aria-pressed="false" data-view="time">Rhythm</button>
+            <table>
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th>What one writer contributed</th>
+                  <th>Labels we can check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>MFHD, 20,000 writers</td>
+                  <td>Scanned digits and letters, no time series</td>
+                  <td>Gender and education</td>
+                </tr>
+                <tr>
+                  <td>Numeral Gestures, 251 complete writers</td>
+                  <td>Ten digits by index finger and thumb on a phone</td>
+                  <td>Recorded sex, three age bands, handedness</td>
+                </tr>
+                <tr>
+                  <td>DigiLeTs, 76 adults</td>
+                  <td>
+                    Five stylus repetitions of 62 English letters and digits
+                  </td>
+                  <td>Gender, two age groups in the comparison, handedness</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="example">
-            <canvas
-              id="example"
-              width="600"
-              height="460"
-              aria-label="Illustrative handwritten seven"
-            ></canvas>
-            <div>
-              <div aria-live="polite">
-                <span class="tag" id="kind">Polar coordinates</span>
-                <h3 id="viewTitle">Which way did you move?</h3>
-                <p id="viewText">
-                  Each step starts at the last point in the same stroke. The
-                  angle θ gives its direction and the radius r gives its length.
-                </p>
-              </div>
-              <div id="steps" hidden>
-                <div class="step-label">
-                  <label for="point">Trace the seven</label
-                  ><output id="pointCount" for="point"></output>
-                </div>
-                <input
-                  id="point"
-                  type="range"
-                  min="1"
-                  max="16"
-                  step="1"
-                  value="8"
-                  autocomplete="off"
-                  aria-describedby="stepHint"
-                />
-                <div class="step-stats" aria-live="polite">
-                  <span id="direction"></span><span id="distance"></span>
-                </div>
-                <p class="note" id="stepHint">
-                  Move to point 13 to see the crossbar start after a lift.
-                </p>
-              </div>
-            </div>
-          </div>
-          <figcaption class="note" id="exampleNote">
-            This example has two strokes and 16 recorded points. The blue trace
-            shows their order. A new stroke has no incoming step, so the model
-            never draws a line through the air.
-          </figcaption>
-        </figure>
-        <div aria-live="polite">
-          <h3 class="architecture-title" data-for="mplus">
-            M+ keeps six views of each character
+          <p>
+            MFHD used a 16,000 / 2,000 / 2,000 writer split. The final 2,000
+            remain sealed. For imbalanced classes we report balanced accuracy,
+            which gives each class equal weight when averaging recall. The main
+            digital comparisons rotate five writer folds, keeping all
+            repetitions together. Three seeds test sensitivity to
+            initialization. The 380 tablet sets still represent only 76 writers,
+            including nine left-handed writers. Digital education has no ground
+            truth here. Phone and tablet labels and collection conditions
+            differ.
+          </p>
+          <h3 id="the-first-clue-was-repetition">
+            The first clue was repetition
           </h3>
-          <h3 class="architecture-title" data-for="m" hidden>
-            M keeps six views of each character
-          </h3>
-          <h3 class="architecture-title" data-for="e12p" hidden>
-            E12-P combines the clues twice
-          </h3>
-          <h3 class="architecture-title" data-for="c4" hidden>
-            C4 combines the clues once
-          </h3>
-        </div>
-        <p data-for="mplus m">
-          Three encoders each produce 128 numbers. Each vector takes two routes.
-          One keeps the original features. The other uses a learned style
-          projection to capture patterns that recur across a writer’s
-          characters.
-        </p>
-        <p data-for="e12p" hidden>
-          Three encoders turn each digit into three lists of 128 numbers. E12-P
-          combines these lists in two different orders. Each task learns its own
-          blend of the two results.
-        </p>
-        <p data-for="c4" hidden>
-          Each encoder produces 128 numbers per digit. C4 keeps shape, position
-          and rhythm apart until it has summarized all ten digits. It then
-          averages the three summaries and sends the result to every task.
-        </p>
-        <figure
-          class="architecture c4"
-          data-for="c4"
-          aria-labelledby="c4Heading"
-          hidden
-        >
-          <div class="stage" id="c4Heading">C4 · 01 / Shared encoders</div>
-          <div class="encoders">
-            <div>
-              <strong>Shape</strong><span>28 × 28 pixels</span
-              ><small>2D CNN</small>
-            </div>
-            <div>
-              <strong>Cartesian path</strong><span>32 positions + lifts</span
-              ><small>1D CNN</small>
-            </div>
-            <div>
-              <strong>Rhythm</strong><span>32 time shares</span
-              ><small>1D CNN</small>
-            </div>
-          </div>
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M49 0V20 M150 0V20 M251 0V20" />
-          </svg>
-          <div class="stage">02 / Pool digits within each view</div>
-          <div class="encoders c4-pools">
-            <div>
-              <strong>10 shapes</strong><span>Pool + align</span
-              ><small>128 features</small>
-            </div>
-            <div>
-              <strong>10 paths</strong><span>Pool + align</span
-              ><small>128 features</small>
-            </div>
-            <div>
-              <strong>10 rhythms</strong><span>Pool + align</span
-              ><small>128 features</small>
-            </div>
-          </div>
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M49 0V6 Q49 10 53 10H247 Q251 10 251 6V0 M150 0V20" />
-          </svg>
-          <div class="tensor">Equal mean · 128 features</div>
-          <p class="pool-note">
-            <b>Late fusion.</b> Each view contributes one third of the final
-            vector. The same pooling layers process all three views. Each view
-            has its own alignment layer.
-          </p>
-          <div class="stage">03 / One vector, three heads</div>
-          <div class="encoders">
-            <div><strong>Recorded sex</strong><span>2 scores</span></div>
-            <div><strong>Age range</strong><span>3 scores</span></div>
-            <div><strong>Handedness</strong><span>2 scores</span></div>
-          </div>
-          <figcaption class="note">
-            Every task sees the same blend. Each classifier learns its own way
-            to read those 128 features. In E12-P the tasks can also choose how
-            much to use the early fusion path.
-          </figcaption>
-        </figure>
-        <figure
-          class="architecture"
-          data-for="mplus m"
-          aria-labelledby="styleHeading"
-        >
-          <div class="stage" id="styleHeading">
-            <span id="styleName">M+</span> · One character at a time
-          </div>
-          <div class="view-pairs">
-            <div class="stage">01 / Encoders</div>
-            <div class="stage">02 / Original + style</div>
-            <div class="source">
-              <strong>Shape</strong><span>28 × 28 pixels</span
-              ><small>2D CNN</small>
-            </div>
-            <div class="views">
-              <strong>Shape</strong><span>+ shape style</span
-              ><small>2 × 128 features</small>
-            </div>
-            <div class="source">
-              <strong>Polar motion</strong
-              ><span>Direction, distance and stroke starts</span
-              ><small>1D CNN</small>
-            </div>
-            <div class="views">
-              <strong>Polar motion</strong><span>+ motion style</span
-              ><small>2 × 128 features</small>
-            </div>
-            <div class="source">
-              <strong>Rhythm</strong><span>32 time shares</span
-              ><small>1D CNN</small>
-            </div>
-            <div class="views">
-              <strong>Rhythm</strong><span>+ rhythm style</span
-              ><small>2 × 128 features</small>
-            </div>
-          </div>
-          <div class="tensor">6 views × 128 features per character</div>
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M150 0V10 M74 20V14 Q74 10 78 10H222 Q226 10 226 14V20" />
-          </svg>
-          <div class="stage">03 / Two fusion paths</div>
-          <div class="paths">
-            <div class="early">
-              <strong>Early fusion</strong>
-              <span>Combine views first</span>
-              <ol>
-                <li>Attention compares all six views of one character.</li>
-                <li>Pool the mixed characters into one vector.</li>
-              </ol>
-              <small>128 features</small>
-            </div>
-            <div class="late">
-              <strong>Late fusion</strong>
-              <span>Combine characters first</span>
-              <ol>
-                <li>Pool the characters separately for each view.</li>
-                <li>Align the six vectors, then average them.</li>
-              </ol>
-              <small>128 features</small>
-            </div>
-          </div>
-          <p class="pool-note">
-            <b>Shared pooling.</b> Both paths use the same learned layers to
-            transform the characters, average them and refine the result.
-          </p>
-          <div class="stage">04 / A blend for each task</div>
-          <div class="gate-key">
-            <span>Early fusion</span><span>Late fusion</span>
-          </div>
-          <div class="gate">
-            <strong>Recorded sex<small>Digits + D f</small></strong>
-            <div><span style="width: 46.1%">46.1%</span><span>53.9%</span></div>
-          </div>
-          <div class="gate">
-            <strong>Age range<small>Digits + D f U</small></strong>
-            <div><span style="width: 45.8%">45.8%</span><span>54.2%</span></div>
-          </div>
-          <div class="gate">
-            <strong>Handedness<small>Digits only</small></strong>
-            <div><span style="width: 55.4%">55.4%</span><span>44.6%</span></div>
-          </div>
-          <figcaption class="note">
-            Each bar shows the average blend across 15 trained models.
-            Handedness gives more weight to features combined within a digit.
-            These weights stay fixed while you draw. Accuracy is measured
-            separately in the phone results above.
-          </figcaption>
-          <p class="pool-note" data-for="mplus">
-            <b>M5c + M6b (0.75) + M6a.</b> We raised inverse class frequency to
-            the power 0.75 for handedness. This reduced the extra weight for
-            rare examples.
-          </p>
-          <p class="pool-note" data-for="m" hidden>
-            <b>M5c + M6a.</b> We weighted each handedness class by its inverse
-            frequency, giving rare examples more influence.
-          </p>
-        </figure>
-        <figure
-          class="architecture"
-          data-for="e12p"
-          hidden
-          aria-labelledby="encoderHeading"
-        >
-          <div class="stage" id="encoderHeading">
-            E12-P · 01 / Shared encoders
-          </div>
-          <div class="encoders">
-            <div>
-              <strong>Shape</strong><span>28 × 28 pixels</span
-              ><small>2D CNN</small>
-            </div>
-            <div>
-              <strong>Polar motion</strong><span>Steps + stroke starts</span
-              ><small>1D CNN</small>
-            </div>
-            <div>
-              <strong>Rhythm</strong><span>32 time shares</span
-              ><small>1D CNN</small>
-            </div>
-          </div>
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M49 0V6 Q49 10 53 10H247 Q251 10 251 6V0 M150 0V20" />
-          </svg>
-          <div class="tensor">10 digits × 3 views × 128 features</div>
-          <svg
-            viewBox="0 0 300 20"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M150 0V10 M74 20V14 Q74 10 78 10H222 Q226 10 226 14V20" />
-          </svg>
-          <div class="stage">02 / Two fusion paths</div>
-          <div class="paths">
-            <div class="early">
-              <strong>Early fusion</strong>
-              <span>Combine views first</span>
-              <ol>
-                <li>
-                  For each digit, attention compares its shape, motion and
-                  rhythm.
-                </li>
-                <li>Pool the ten mixed digits into one vector.</li>
-              </ol>
-              <small>128 features</small>
-            </div>
-            <div class="late">
-              <strong>Late fusion</strong>
-              <span>Combine digits first</span>
-              <ol>
-                <li>Pool the ten digits separately for each view.</li>
-                <li>Align the three vectors, then average them.</li>
-              </ol>
-              <small>128 features</small>
-            </div>
-          </div>
-          <p class="pool-note">
-            <b>Shared pooling.</b> Both paths use the same learned layers to
-            transform the digits, average them and refine the result.
-          </p>
-          <div class="stage">03 / A blend for each task</div>
-          <div class="gate-key">
-            <span>Early fusion</span><span>Late fusion</span>
-          </div>
-          <div class="gate">
-            <strong>Recorded sex<small>2 scores</small></strong>
-            <div><span style="width: 46.2%">46.2%</span><span>53.8%</span></div>
-          </div>
-          <div class="gate">
-            <strong>Age range<small>3 scores</small></strong>
-            <div><span style="width: 45.9%">45.9%</span><span>54.1%</span></div>
-          </div>
-          <div class="gate">
-            <strong>Handedness<small>2 scores</small></strong>
-            <div><span style="width: 56.1%">56.1%</span><span>43.9%</span></div>
-          </div>
-          <figcaption class="note">
-            Each bar shows the average blend across 15 trained models.
-            Handedness gives more weight to features combined within a digit.
-            These weights stay fixed while you draw. Accuracy is measured
-            separately in the phone results above.
-          </figcaption>
-        </figure>
-        <details class="layers">
-          <summary>Inside the three convolutional encoders</summary>
           <p>
-            <b>Shape.</b> Three 3 × 3 convolutions produce 16, 32 and 64
-            channels. Each uses ReLU and 2 × 2 max pooling. The image shrinks
-            from 28 × 28 to 14 × 14, then 7 × 7 and 3 × 3. A linear layer maps
-            the 576 remaining values to 128, followed by ReLU.
-          </p>
-          <p data-for="c4" hidden>
-            <b>Cartesian path.</b> C4 centers the drawing and divides distances
-            by its longer side. It follows the ink for 32 equal lengths,
-            sampling the midpoint of each. Its four channels contain twice the
-            centered x and y positions, a zero timing channel and a count of
-            lifts in the bin. Travel between strokes adds no length.
-          </p>
-          <p data-for="e12p m mplus">
-            <b>Polar motion.</b> For two consecutive points in the same stroke,
-            subtract their positions to get Δx and Δy. Divide by the drawing’s
-            longer side to normalize scale. The distance is r = √(Δx² + Δy²).
-            The angle θ starts at the right and increases clockwise because
-            screen y increases downward.
-          </p>
-          <p data-for="e12p m mplus">
-            The four input channels are cos θ, sin θ, log(1 + 60r) and a
-            stroke-start flag. The first two are Δx/r and Δy/r. Using both keeps
-            directions on either side of 0° close together. If r is zero, both
-            direction channels are zero. The flag distinguishes a new stroke
-            from a pause.
+            A small CNN recognized a digit roughly 99% of the time. The harder
+            question was what else its features carried. Shuffling education
+            labels at writer level sent the four-way task back toward 25%.
+            Keeping the CNN fixed and averaging predictions over digits 0–9
+            moved paper education from <strong>45.00% to 56.15%</strong>. The
+            gain came from more observations of the same person.
           </p>
           <p>
-            <b>Rhythm.</b> Split the ink path into 32 equal lengths and measure
-            the fraction of contact time in each. Pauses count. Time between
-            strokes drops out. Only the timing channel is active, with log(1 +
-            30 × time share) as its input.
+            We then changed <strong>where</strong> to average. A learned
+            transform per character, a mean across characters and a nonlinear
+            correction afterwards proved competitive with attention and
+            Transformers. This is the ReLU+NL pooling still inside the model. We
+            varied both encoder and head seeds, tried task-specific attention
+            and digit selection, and checked interaction heads. We also tried
+            repeating digits with a Dirichlet draw, contrastive objectives,
+            altered stroke width and MixStyle. Better tolerance to a nuisance
+            such as pen thickness could cost accuracy on education. Small
+            external sets were useful warnings, especially Numbers, with only
+            eight held-out writers in one check.
           </p>
-          <p>
-            <b>Two separate motion CNNs.</b>
-            <span data-for="e12p m mplus"
-              >Polar motion keeps the original event count. Rhythm has 32
-              positions.</span
-            ><span data-for="c4" hidden
-              >Both Cartesian position and rhythm use 32 bins.</span
-            >
-            Each network applies three width-5 convolutions with 24, 32 and 48
-            channels and ReLU. Four ordered quarter averages and one global
-            maximum per channel give 240 values. A linear projection, layer
-            normalization and ReLU produce 128 features. Each encoder has its
-            own weights. M and M+ fine-tune rhythm and fusion while keeping the
-            image and polar encoders frozen.
-          </p>
-        </details>
-        <details class="layers">
-          <summary>Fusion, shared pooling and task heads</summary>
-          <p data-for="e12p m mplus">
-            <b>Early fusion.</b> Start with three normalized vectors per digit
-            in E12-P. M and M+ add three style vectors using independent 128 ×
-            128 linear maps followed by normalization. Add a learned label for
-            each view, then project to queries, keys and values. Four attention
-            heads, each 24 features wide, compare all views of the character.
-            Average the query outputs, project the result from 96 to 128
-            features, add the mean of the original views and normalize.
-          </p>
-          <p>
-            <b>Shared pooling (ReLU+NL).</b> Each character goes through two
-            residual blocks. Each block normalizes its input, expands 128
-            features to 256, applies ReLU, projects back to 128 and adds the
-            input. Average the results over the selected prompt. A final
-            residual block uses 128 → 32 → 128 features with ReLU in the middle.
-          </p>
-          <p>
-            <b>Late fusion.</b> Use that same pooling network once per view. One
-            linear layer per view aligns its pooled vector. Normalize each one
-            and take their mean.
-          </p>
-          <p data-for="e12p m mplus">
-            <b>Task heads.</b> Normalize both paths. Each task learns a single
-            number passed through a sigmoid to give a weight w. Its input is w ×
-            early + (1 − w) × late. A linear layer and softmax turn that vector
-            into two recorded-sex scores, three age scores or two handedness
-            scores.
-          </p>
-          <p data-for="c4" hidden>
-            <b>Task heads.</b> Three linear classifiers read the same average.
-            Each applies softmax to its own outputs, giving two recorded-sex
-            scores, three age scores and two handedness scores.
-          </p>
-          <p>
-            <b>Ensemble.</b> We divided writers into five groups and trained
-            three models per split using different random seeds. For each
-            held-out writer we averaged the three probability vectors from
-            models trained without that writer. For a new visitor we average all
-            15 probability vectors per task.
-          </p>
-          <p data-for="m mplus">
-            <b>Handedness calibration.</b> M6a rescales the log odds of the
-            average left-hand score, with different positive slopes on either
-            side of 50%. A tie stays a tie. We fit these slopes to held-out
-            phone predictions. The calibration of the full ensemble on new
-            visitors remains untested.
-          </p>
-        </details>
-        <details class="layers">
-          <summary>Where does the F5 education estimate fit?</summary>
-          <p>
-            <b>F5</b> scores education separately. It reuses the image encoder
-            weights, with its own pooling and classification layers. The ten
-            digits give a baseline. F5 can also pool D and f, with an optional
-            U, for up to thirteen images. Three image models contribute to each
-            education estimate, whichever motion model you choose.
-          </p>
-        </details>
-      </section>
-
-      <section id="letters">
-        <div class="eyebrow"><b></b> 04 / The optional letters</div>
-        <h2>Why <em>D, f and U?</em></h2>
-        <p>
-          M and M+ use D and f alongside the digits for recorded sex. U can
-          change the age and education scores. Handedness always uses digits
-          alone. You can stop after the digits, after D and f, or after U.
-        </p>
-        <table class="numeric" aria-label="Optional letter comparison">
-          <thead>
-            <tr>
-              <th>Added</th>
-              <th>M</th>
-              <th>M+</th>
-              <th>F5 paper</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">None</th>
-              <td>62.41%</td>
-              <td>62.93%</td>
-              <td>59.50%</td>
-            </tr>
-            <tr>
-              <th scope="row">D f</th>
-              <td>64.81%</td>
-              <td>64.28%</td>
-              <td>61.88%</td>
-            </tr>
-            <tr>
-              <th scope="row">D f U</th>
-              <td><strong>64.99%</strong></td>
-              <td><strong>65.17%</strong></td>
-              <td><strong>63.38%</strong></td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="note">
-          M and M+ show average balanced accuracy across the three tablet tasks.
-          Only the two age groups present in the tablet study were scored here.
-          F5 shows education accuracy on 800 paper writers used for checkpoint
-          selection. The phone dataset contains digits only.
-        </p>
-        <p>
-          When M+ used U for recorded sex, it labeled 60 of 215 male-labeled
-          samples female. Leaving U out reduced that count to 48, but it also
-          missed 48 of 165 female-labeled samples, up from 38. Balanced accuracy
-          changed from 74.53% to 74.29%. These repeated samples came from only
-          76 writers.
-        </p>
-        <h3>Should a capital U have a hook?</h3>
-        <p>
-          Write it your way. In 380 uppercase U traces, the pen returned down
-          the right side 216 times. In 64 of those, a foot extended right by at
-          least a tenth of the letter’s height. Both styles count. These are
-          estimates from pen movements.
-        </p>
-        <h3>Earlier experiment · N and k</h3>
-        <p>
-          We started with 0–9 and tried 46 uppercase and lowercase letters from
-          the English alphabet. At each step, we kept the letter that most
-          reduced the combined prediction loss for gender and education across
-          nine models. N came first. With N included, k came next.
-        </p>
-        <figure class="curve">
-          <div class="readout">
+          <figure class="steps">
+            <h4>Where do ten digits become one writer?</h4>
             <div>
-              <span class="tag">Education on paper</span>
-              <h3 id="promptTitle">10 digits + 2 letters</h3>
-            </div>
-            <strong id="accuracy">61.9%</strong>
-          </div>
-          <div id="plot" hidden>
-            <svg viewBox="0 0 400 145" aria-hidden="true"></svg>
-            <label for="length"
-              >Extra letters <output id="amount" for="length">2</output></label
-            >
-            <input
-              type="range"
-              id="length"
-              min="0"
-              max="20"
-              step="1"
-              value="1"
-            />
-            <div class="ticks">
-              <span>Digits only</span><span>21 letters</span>
-            </div>
-            <p id="sequence"></p>
-          </div>
-          <figcaption class="note">
-            Accuracy rose from 58.9% with the ten digits to 61.9% with N and k.
-            With 21 letters it reached 71.4%. This earlier sequence used the
-            image model alone.
-          </figcaption>
-        </figure>
-        <p>
-          These 1,200 writers also helped us choose the letters. The gain may be
-          smaller for new writers.
-          <strong
-            >We don’t know how accurate the education estimate is on a
-            touchscreen.</strong
-          >
-        </p>
-      </section>
-
-      <section id="data">
-        <div class="eyebrow"><b></b> 05 / Data &amp; limits</div>
-        <h2>How to read your scores</h2>
-        <p>
-          An 80% score shows how strongly the model favored a category. It
-          doesn’t guarantee an 80% chance of being right. How often it gets that
-          category right can vary with the device, the writer and the way they
-          draw. Try the same digits with a different finger to see which scores
-          move.
-        </p>
-        <div class="sources">
-          <div>
-            <h3>
-              <a href="https://github.com/CognitiveModeling/DigiLeTs"
-                >DigiLeTs ↗</a
+              <b>0 1 2 3 4 5 6 7 8 9</b
+              ><span
+                >One drawing of each digit. Keep all ten together when splitting
+                writers.</span
               >
-            </h3>
-            <p>
-              The Cognitive Modeling group collected handwriting on a Wacom
-              tablet. We used 76 adults who each wrote every digit and English
-              letter in both cases five times. M and M+ trained on the digits
-              and N, f and D from the training folds. We evaluated U without
-              adding it to motion training.
-            </p>
-          </div>
-          <div>
-            <h3>
-              <a href="https://github.com/PhilipCorr/numeral-gesture-dataset"
-                >Numeral Gestures ↗</a
+            </div>
+            <div>
+              <b>10 × 128 features</b
+              ><span
+                >The same image CNN reads each drawing. Two learned
+                transformations prepare each vector for averaging.</span
               >
-            </h3>
-            <p>
-              Philip Corr and colleagues recorded digits on an iPhone 6. We used
-              19,998 gestures from 251 adults who completed all ten digits with
-              both fingers. The recorded sex field has two categories and cannot
-              establish gender identity.
-            </p>
+            </div>
+            <div>
+              <b>Mean → 128 features</b
+              ><span
+                >Average the ten vectors. A small nonlinear network adjusts that
+                summary before classification.</span
+              >
+            </div>
+            <figcaption>
+              The first experiment averaged ten answers. ReLU+NL lets the model
+              combine evidence before answering.
+            </figcaption>
+          </figure>
+          <h3 id="f5-and-the-alphabet">F5 and the alphabet</h3>
+          <p>
+            End-to-end fine-tuning on the larger character inventory gave us F5.
+            The first letter search chose uppercase N, then lowercase k, for the
+            combined paper objective. The order depended on which letters were
+            already present. In a 1,200-writer comparison, adding N and k moved
+            education from 58.9% to 61.9%. We tried much longer sequences too. A
+            longer paper prompt can help on average while changing one browser
+            drawing in the wrong direction.
+          </p>
+          <p>
+            Then we replayed phone drawings. The paper gender head chose male on
+            <strong>487 of 502</strong> samples and scored 49.7% balanced
+            accuracy against the recorded-sex labels. We changed both population
+            and capture method and could not isolate why it failed. We retired
+            that head on the site. F5 survived as the education model, with an
+            explicit warning about screens.
+          </p>
+          <div class="chapter" id="motion"><b></b> 02 / Motion</div>
+          <h2>What a scan throws away</h2>
+          <h3 id="from-one-recording-to-three-views">
+            From one recording to three views
+          </h3>
+          <p>
+            <strong>C4</strong> used a 28 × 28 image CNN and two 1D CNNs. One
+            read positions along the stroke. The other read the relative contact
+            time spent in 32 equal-distance sections. Each produced 128
+            features. C4 pooled by view, aligned the summaries and averaged
+            them. Searching 96 readout settings in 5,760 inner fits traded hand
+            performance for age and tied the original mean at 66.79%.
+          </p>
+          <p>
+            <strong>E12-P</strong> changed how the motion was represented and
+            combined. A polar step records direction, distance and stroke
+            starts, resetting at pen lifts. Early fusion asks how the views fit
+            together inside a character before pooling. Late fusion summarizes
+            an entire set separately for each view. A learned weight per task
+            interpolates between them. The original phone training comparison
+            rose from 66.79% to 68.93%. Keeping both Cartesian and polar streams
+            did not establish an additional gain.
+          </p>
+          <figure class="fork">
+            <h4>Two ways to read the same set</h4>
+            <div class="branches">
+              <div>
+                <strong>Early fusion</strong><b>Shape + path + rhythm</b
+                ><b>One vector per character</b><b>Pool the alphabet</b>
+              </div>
+              <div>
+                <strong>Late fusion</strong><b>Pool each view separately</b
+                ><b>Three writer summaries</b><b>Align and average</b>
+              </div>
+            </div>
+            <div class="join">One learned blend for each trait</div>
+            <figcaption>
+              C4 used the right branch. E12-P added the left. M and M+ gave both
+              branches the original three vectors and three learned style
+              projections.
+              <a href="./summary.html#model-e12p"
+                >Inspect the polar coordinates of a seven ↗</a
+              >
+            </figcaption>
+          </figure>
+          <p>
+            <strong>The sampling rate matters.</strong> One added 40–120 ms
+            pause per character cut the C4 age score from 53.87% to 43.35%. In a
+            later reader comparison, resampling polar motion to 32 points gained
+            3.11 points on average, mainly on tablets. Variable rhythm showed no
+            clear gain. We retained native polar events plus 32 rhythm bins for
+            the browser. Predicting the number of events to <em>generate</em> is
+            a separate question.
+          </p>
+          <h3 id="a-style-projection-is-a-second-way-to-read-the-same-evidence">
+            A style projection is a second way to read the same evidence
+          </h3>
+          <p>
+            We first asked whether to reject malformed prompts. A recognition
+            check could also reject unusual legitimate handwriting. Instead,
+            M4–M5 kept the original shape, polar and rhythm features and added a
+            learned 128-value projection of each. Same-writer examples across
+            different symbols taught the projections to emphasize recurring
+            traits. Three encoders now gave six views. On centered real vectors
+            the original style maps round-tripped with cosine similarity above
+            0.999999. They could reorganize information very effectively without
+            adding a new sensor.
+          </p>
+          <p>
+            <strong>M</strong> is M5c + M6a. <strong>M+</strong> is M5c + M6b
+            (0.75) + M6a. The class-weight exponent changed which hand won.
+            Calibration changed the strength of the score and preserved all 882
+            decisions. On tablets the smaller class weight cut false-left calls
+            from 87 to 46 out of 335 right-handed prompts, while left recall
+            fell from 48.9% to 40.0%. That tradeoff explains why we monitor both
+            error directions.
+          </p>
+          <p>
+            The style maps gave a warning. In the original 384 coordinates,
+            <strong>99.1%</strong> of a writer’s five nearest neighbors came
+            from the same recording dataset, versus 63.8% expected at random.
+            Rhythm showed the strongest age ordering of the individual streams.
+            Fusion strengthened it. Removing a direction that disrupted one
+            classifier still left enough information for a fresh nonlinear
+            reader to recover hand. Moving a score that way tells us little
+            about what caused the difference.
+          </p>
+          <h3 id="what-if-we-hide-a-label-we-actually-know">
+            What if we hide a label we actually know?
+          </h3>
+          <p>
+            Could the traits that overlap between paper and digital studies
+            teach the model the missing ones? G0–G3 and T0–T8 hid labels we
+            actually knew and tried to recover them. For phone age, direct
+            transfer reached 46.74% against 44.92% for image estimates and
+            47.79% with supervision. Generating extra samples had no clear
+            advantage over using the estimates directly. That direct route
+            became a necessary control.
+          </p>
+          <div class="chapter" id="reverse"><b></b> 03 / The generator</div>
+          <h2>Could we give the paper writers their motion back?</h2>
+          <p>
+            If a generator could turn a writer’s labels into a believable set of
+            pen strokes, we could train a reader on examples that had both
+            timing and education.
+          </p>
+          <p>
+            We had two halves of the experiment in
+            <strong>different groups of people</strong>. The paper writers had
+            supplied education and gender, but the scanner had erased time. The
+            phone and tablet writers had supplied movement and other labels, but
+            nobody had asked them about schooling. We wondered how far the
+            shared information could take us. Could we first learn to fill in a
+            missing trait we could actually check, then try the harder case?
+          </p>
+          <figure class="gap">
+            <h4>Where the evidence runs out</h4>
+            <div class="matrix">
+              <strong>Writers</strong><strong>Image</strong
+              ><strong>Motion</strong><strong>Education</strong><b>Paper</b
+              ><span>Scan</span><em>Missing</em><span>Known</span><b>Digital</b
+              ><span>From path</span><span>Known</span><em>Missing</em>
+            </div>
+            <figcaption>
+              Both groups have character shapes and a sex or gender field. The
+              studies define those fields differently. No writer in these
+              comparisons links measured timing with education.
+            </figcaption>
+          </figure>
+          <h3 id="three-tasks-that-kept-getting-confused">
+            Three tasks that kept getting confused
+          </h3>
+          <ol type="1">
+            <li>
+              <strong>Reconstruction</strong> starts with an image of a known
+              character. Many different paths and clocks can draw it.
+            </li>
+            <li>
+              <strong>Completion</strong> starts with examples of a particular
+              writer and asks for their other characters.
+            </li>
+            <li>
+              <strong>Conditional synthesis</strong> starts with requested
+              traits and a sampled writer code. Many plausible writers share
+              those traits.
+            </li>
+          </ol>
+          <p>
+            We also needed different judges. Recognition asks whether someone
+            drew the requested character. A realism discriminator checks the ink
+            or movement. A latent discriminator checks whether a change in
+            features resembles observed differences. An independent reader
+            checks what survives. A separate test trains a student with
+            synthetic examples and evaluates it on held-out real writers. The
+            experiments used different subsets of these components.
+          </p>
+          <h3 id="first">
+            Could the reader tell us whether the generator worked?
+          </h3>
+          <p>
+            A generative adversarial network (GAN) trains a generator alongside
+            a discriminator that learns to distinguish simulated examples from
+            real ones. We kept the GAN numbering across the later experiments,
+            even when we used other methods. GAN1–3 generated paths, stroke
+            starts and timing from static digits. Joint training helped stroke
+            counts, while reconstruction controls preserved more shape or
+            rhythm. A fresh detector could still distinguish real traces. GAN4–5
+            then let requested labels guide the generator. In GAN5, a training
+            discriminator reported 99.7% joint agreement. A separate CNN
+            recovered both labels in 68.0% of guided samples versus 35.0% from
+            original scans.
+          </p>
+          <figure class="replay" id="pilot">
+            <h4>How would different models trace the same ink?</h4>
+            <div class="board"></div>
+            <figcaption>
+              The pale pixels are the input. The blue path is the
+              reconstruction. We ran the saved GAN1, supervised control and GAN3
+              weights on the first GAN13 synthetic digit set requested as female
+              and high school. The first three use a stylus setting, seed 42,
+              fold 0 and matching noise. The last is the original GAN13
+              reconstruction. No participant drawings appear here.
+            </figcaption>
+          </figure>
+          <p>
+            <strong>The wrong-label control changed the interpretation.</strong>
+            With identical scans but deliberately wrong requests, the
+            independent CNN recovered the invented pair 55.2% of the time and
+            the original pair just 2.0%. Digit recognition stayed at 93.3%. The
+            generator had learned to influence another reader. That left the
+            original pen movement as mysterious as ever.
+          </p>
+          <p>
+            GAN7 restored real features one stream at a time. On phones,
+            restoring polar movement and its style raised hand balanced accuracy
+            by 14.37 points. Restoring rhythm and its style raised age by 7.98.
+            Restoring shape alone moved each task by at most 1.27. This
+            localized the missing information. The generator needed to model how
+            a person moved.
+          </p>
+          <h3 id="clock">The clock needs to know where the pen is</h3>
+          <p>
+            Think of a handwritten 8. The pen can slow at a tight turn and speed
+            up across the middle. Choosing a plausible rhythm independently of
+            the line could put both changes in the wrong places. So we gave the
+            second generator the output of the first.
+          </p>
+          <p>
+            In GAN8 and GAN9, a planner chose stroke order and pen lifts. One
+            network drew the path. A second learned how long the pen spent along
+            it. We tried a joint decoder, diffusion, separate path and timing
+            models, and an InkSight pilot. On identical sampled phone paths the
+            timing model blind to geometry scored 50.3% on the timing-swap
+            check. Giving it the path raised agreement to 77.8%. Resampling
+            within strokes and using the staged planner with conditional timing
+            reached 83.3%. Another real repetition scored 94.1%.
+            <strong>This was a win for path–timing consistency.</strong> It did
+            not show that we recovered education.
+          </p>
+          <figure class="scale">
+            <h4>Can the timing be paired with its own path?</h4>
+            <div>
+              <span>Clock alone</span><i style="--score: 50.3%"></i><b>50.3%</b>
+            </div>
+            <div>
+              <span>Clock sees path</span><i style="--score: 77.8%"></i
+              ><b>77.8%</b>
+            </div>
+            <div>
+              <span>Plan + conditional clock</span><i style="--score: 83.3%"></i
+              ><b>83.3%</b>
+            </div>
+            <div>
+              <span>Real repetition</span><i style="--score: 94.1%"></i
+              ><b>94.1%</b>
+            </div>
+            <figcaption>
+              In the phone swap test, the judge chooses between two assignments.
+              Chance is 50%. The first two models used the same sampled paths.
+            </figcaption>
+          </figure>
+          <h3 id="alphabet">
+            Could one writer carry across an entire alphabet?
+          </h3>
+          <p>
+            We expanded from digits to 62 letters and digits. Could we recognize
+            one writer across alternating halves of the same alphabet? GAN10
+            scored 50.16%, essentially chance. Sharing more variation across
+            glyphs, training the full alphabet and adding attention raised that
+            ranking score to 68.73%. Real writing reached 92.56%. In GAN11 the
+            network could compare all 62 characters before planning each one. A
+            diffusion model then refined noisy timing values over 12 steps,
+            conditioning on the path. We also trained a discriminator to judge
+            the whole alphabet. Adding it weakened consistency. GAN12 carried
+            the writer’s average rhythm into letters more easily than the
+            distinctive timing of one letter relative to another.
+          </p>
+          <div
+            class="tab"
+            tabindex="0"
+            role="region"
+            aria-label="GAN11 style and recognition comparison"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>What changed</th>
+                  <th>Match writer halves</th>
+                  <th>Recognize symbol</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GAN10</td>
+                  <td>50.16%</td>
+                  <td>75.70%</td>
+                </tr>
+                <tr>
+                  <td>Stronger writer code</td>
+                  <td>55.07%</td>
+                  <td>75.69%</td>
+                </tr>
+                <tr>
+                  <td>Full set training alone</td>
+                  <td>50.43%</td>
+                  <td>88.54%</td>
+                </tr>
+                <tr>
+                  <td>Both, plus attention</td>
+                  <td>68.73%</td>
+                  <td>88.98%</td>
+                </tr>
+                <tr>
+                  <td>Also judge the whole set</td>
+                  <td>61.34%</td>
+                  <td>82.97%</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div>
-            <h3><a href="https://github.com/mtutar/MFHD">MFHD ↗</a></h3>
-            <p>
-              Mehmet Tutar and Serdar Çiftçi collected paper handwriting from
-              20,000 people. We used 16,000 for training, 800 to select
-              checkpoints and 1,200 for letter comparisons. The final 2,000 test
-              writers remain unused.
+          <p>
+            Training all the letters together made them easier to read. On its
+            own it barely helped the two halves of an alphabet look related.
+            That took a stronger shared writer code.
+          </p>
+          <figure class="replay" id="writer">
+            <h4>One sampled style, 62 different characters</h4>
+            <div class="board"></div>
+            <figcaption>
+              GAN10 and two GAN11 variants use the same random inputs. First we
+              shifted variation from the individual character to the writer.
+              Then we trained on whole alphabets and added attention between
+              letters. An independent reader recognized 88.98% of the last
+              model’s symbols across the study, up from 75.70%. Seed 42, fold 0,
+              draw 110998.
+            </figcaption>
+          </figure>
+          <h3 id="strokes">Draw the path once and the image follows</h3>
+          <p>
+            GAN13 asked for labels, rendered a drawing and read it back. Both
+            requested paper labels survived on 16.66% of prompts against 12.50%
+            chance. Smoothing cut alternating turns from 8.42% to 1.84%, but
+            fresh detectors found the resulting motion easier to recognize as
+            simulated. A smooth line can still move unlike a human pen.
+          </p>
+          <p>
+            In GAN13 the model drew a pixel image first and then tried to trace
+            it. That gave us two chances to disagree about where the ink
+            belonged. We reversed the order. Now a pen lift prevents the
+            renderer from drawing a line through the air.
+          </p>
+          <p>
+            GAN16 used a shared writer draw, character noise, four optional
+            labels and a stroke plan learned from training examples. A network
+            adjusted angles, lengths and starts. A second adjusted timing along
+            the resulting path. A differentiable pen drew the 28 × 28 image
+            directly from the 32 points. This guaranteed a single source for
+            geometry and pixels. Separate critics examined ink, movement and
+            feature changes. The version trained on signed feature differences
+            raised requested gender recovery from 67.85% to 79.51%. An
+            additional education objective raised requested education from
+            25.69% to 34.86%. All four requests survived together in only 6.56%
+            of the education-guided examples.
+          </p>
+          <figure class="fork pen">
+            <h4>GAN16 · One path feeds two kinds of evidence</h4>
+            <div class="join">
+              Character + requested traits + writer code + noise
+            </div>
+            <div class="plan">
+              Plan strokes → adjust direction, length and lifts
+            </div>
+            <div class="branches">
+              <div>
+                <strong>Render the ink</strong><b>32 points → 28 × 28 pixels</b
+                ><b>Image discriminator</b>
+              </div>
+              <div>
+                <strong>Time the path</strong
+                ><b>32 points → contact intervals</b><b>Motion discriminator</b>
+              </div>
+            </div>
+            <figcaption>
+              During training each discriminator gave feedback on its own input.
+              A separate loss compared differences in learned features across
+              matched writers. At evaluation an independent reader received the
+              ink and timed strokes together, with the request hidden.
+            </figcaption>
+          </figure>
+          <figure class="replay" id="plans">
+            <h4>How training changes the same request</h4>
+            <div class="board"></div>
+            <figcaption>
+              GAN15 F traces generated ink. GAN16 starts with a stroke plan. Its
+              next two versions learn from signed feature changes, then add an
+              education target. These are the same synthetic draws as the full
+              sheets below. The three GAN16 runs share random inputs.
+            </figcaption>
+          </figure>
+          <figure id="sheets">
+            <h4>From tracing pixels to planning strokes</h4>
+            <div class="controls">
+              <div>
+                <button data-stage="15" aria-pressed="true">GAN15</button
+                ><button data-stage="16" aria-pressed="false">GAN16</button>
+              </div>
+              <div>
+                <button data-kind="strokes" aria-pressed="true">Paths</button
+                ><button data-kind="ink" aria-pressed="false">Ink</button>
+              </div>
+            </div>
+            <a id="alphabetLink" href="./gan15-strokes.png"
+              ><img
+                loading="lazy"
+                id="alphabetImage"
+                src="./gan15-strokes.png"
+                width="1740"
+                height="1010"
+                alt="All 62 simulated GAN15 characters with stroke starts and recognition misses marked."
+            /></a>
+            <p id="sheetNote" aria-live="polite">
+              GAN15 F · 49 of 62 recognized in this draw · 14 × 14 ink
             </p>
+            <figcaption>
+              Open the sheet to enlarge. Orange marks pen-down points and red
+              marks the independent reader’s misses. Both complete draws
+              requested the female and high-school categories, seed 42, fold 0,
+              draw 90103. The random inputs differ, so these illustrate two
+              simulated writers.
+            </figcaption>
+          </figure>
+          <div
+            class="tab"
+            tabindex="0"
+            role="region"
+            aria-label="Comparison table"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Across draws</th>
+                  <th>GAN15 F</th>
+                  <th>GAN16 with education loss</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Recognizable characters</td>
+                  <td>73.92%</td>
+                  <td>80.09%</td>
+                </tr>
+                <tr>
+                  <td>Alternating sharp turns</td>
+                  <td>2.56%</td>
+                  <td>0.18%</td>
+                </tr>
+                <tr>
+                  <td>Timing paired to path</td>
+                  <td>68.73%</td>
+                  <td>88.84%</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-        <p>
-          The results are exploratory. We repeatedly used the same validation
-          groups to compare models. We haven’t established how well they work
-          with a mouse, a different tablet or a new population. Please don’t use
-          these estimates to make decisions about people.
-        </p>
-      </section>
+          <p>
+            The clearest visual change was fewer zigzags. A clock that always
+            behaves predictably can also pass a pairing test, so we still needed
+            to compare the motion with real recordings.
+          </p>
+          <p>
+            What happened on real writers? Adding simulations helped tablet age
+            in this comparison, but replacing half the real characters in a
+            separate experiment dropped paper education from 58.2% to 48.6%.
+            GAN17 recovered some letter style from real digits, but completing a
+            writer’s prompt with generated letters weakened gender and hand.
+            Keeping the real inputs was a strong control.
+          </p>
+          <h3 id="latent">Why generate ink if the reader consumes vectors?</h3>
+          <p>
+            A latent vector is the list of numbers a network builds to describe
+            an example internally. We sampled these features directly to see
+            whether the decoder was losing the signal. A
+            <strong>latent delta</strong> is the target writer’s vector minus a
+            matched donor’s vector. The two writers used the same input method
+            and matched on the other two observed digital traits. A generator
+            predicts a change and adds it to the donor. These comparisons
+            describe variation between people, without showing how any one
+            person would change.
+          </p>
+          <figure class="delta">
+            <h4>What does a latent delta look like?</h4>
+            <p>
+              Take two writers who match on device and two traits. Let their
+              recorded age groups differ. Here are three invented coordinates to
+              make the arithmetic visible.
+            </p>
+            <div class="math">
+              <span>Target B</span><code>0.6</code><code>0.1</code
+              ><code>0.5</code><span>− Donor A</span><code>0.2</code
+              ><code>0.3</code><code>0.5</code><strong>Δ = B − A</strong
+              ><b>+0.4</b><b>−0.2</b><b>0.0</b>
+            </div>
+            <div class="join">New donor + predicted Δ → synthetic features</div>
+            <figcaption>
+              GAN16 used the signed difference to supervise the pen. GAN26 also
+              tried predicting it directly at five places in the reader. The
+              subtraction is between writers in feature space. An x or y step
+              between pen events measures something else.
+            </figcaption>
+          </figure>
+          <p>
+            In GAN16, training with the difference raised recovery of both
+            requested paper labels from 17.71% to 21.53%. Adding the education
+            objective reached 26.60%. Would learning those differences also help
+            a classifier on real writers?
+          </p>
+          <div
+            class="tab"
+            tabindex="0"
+            role="region"
+            aria-label="Comparison table"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Where the generator operated</th>
+                  <th style="text-align: right">Direct</th>
+                  <th style="text-align: right">Matched change</th>
+                  <th style="text-align: right">Shuffled change</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Three encoders</td>
+                  <td style="text-align: right">66.81%</td>
+                  <td style="text-align: right">66.79%</td>
+                  <td style="text-align: right">64.90%</td>
+                </tr>
+                <tr>
+                  <td>Three style projections</td>
+                  <td style="text-align: right">66.84%</td>
+                  <td style="text-align: right">66.71%</td>
+                  <td style="text-align: right">64.88%</td>
+                </tr>
+                <tr>
+                  <td>All six views</td>
+                  <td style="text-align: right">66.83%</td>
+                  <td style="text-align: right">66.74%</td>
+                  <td style="text-align: right">65.00%</td>
+                </tr>
+                <tr>
+                  <td>Early and late fusion</td>
+                  <td style="text-align: right">66.81%</td>
+                  <td style="text-align: right">66.88%</td>
+                  <td style="text-align: right">64.74%</td>
+                </tr>
+                <tr>
+                  <td>Three final trait vectors</td>
+                  <td style="text-align: right">66.79%</td>
+                  <td style="text-align: right">66.87%</td>
+                  <td style="text-align: right">64.71%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            These are held-out real digital scores after adding one synthetic
+            example per real example. Pairing mattered at all five locations.
+            The matched-versus-direct intervals all included zero. Some of the
+            best mean scores bought extra false positives.
+          </p>
+          <h3 id="compression">How much can we compress?</h3>
+          <figure class="steps">
+            <h4>Three widths, three different jobs</h4>
+            <div>
+              <b>Reader → features</b
+              ><span
+                >The reader decides what to keep from handwriting. We varied its
+                encoder, fusion and task widths independently.</span
+              >
+            </div>
+            <div>
+              <b>PCA → coordinates</b
+              ><span
+                >Principal component analysis rotates the training vectors onto
+                axes ordered by variation. Keeping the first 32 throws away
+                everything along the remaining axes.</span
+              >
+            </div>
+            <div>
+              <b>VAE → sampled code</b
+              ><span
+                >A conditional variational autoencoder learns a distribution for
+                the compressed features. Its encoder estimates a mean and
+                spread. A sample and the requested labels go to the
+                decoder.</span
+              >
+            </div>
+            <div>
+              <b>Decode → features</b
+              ><span
+                >The decoder predicts PCA coordinates. Projecting back gives a
+                synthetic feature vector for training a reader.</span
+              >
+            </div>
+            <figcaption>
+              A wider reader changes what can be observed. Increasing the PCA
+              width preserves more of what was observed. A larger VAE code gives
+              the generator more room to represent variation. It cannot recover
+              a discarded observation.
+            </figcaption>
+          </figure>
+          <figure class="scale">
+            <h4>Variation retained by 32 PCA components</h4>
+            <div>
+              <span>Encoder outputs</span><i style="--score: 50%"></i><b>50%</b>
+            </div>
+            <div>
+              <span>Early + late fusion</span><i style="--score: 86%"></i
+              ><b>86%</b>
+            </div>
+            <div>
+              <span>Final trait vectors</span><i style="--score: 90%"></i
+              ><b>90%</b>
+            </div>
+            <figcaption>
+              Each target had its own axes fitted on training writers. The
+              percentage measures retained variation. Prediction accuracy needs
+              a separate test. Early features paid a much higher price for the
+              same compression.
+            </figcaption>
+          </figure>
+          <p>
+            In GAN18, training on real vectors alone gave 66.32% balanced
+            accuracy. Adding VAE samples at the final vectors gave 67.39%,
+            almost tied with 67.33% at early and late fusion. Both estimates
+            were uncertain and both increased false left-handed calls. The final
+            vectors were useful for training a classifier. We still had to find
+            out whether they described enough detail to draw a letter.
+          </p>
+          <p>
+            Three size choices were independent. We crossed 128, 256 and 512 at
+            the encoder output, fusion and final trait projections, giving 27
+            shapes. The convolution filters stayed fixed. PCA used up to 32, 64,
+            128 or 256 supported axes fitted on the training fold. The VAE had
+            its own learned sampling code of 16, 32, 64 or 128 values. None of
+            the 27 refitted shapes beat the original attention comparator. We
+            also tried reconstruction-heavy adversarial training, Gaussian
+            mixtures, conditional critics, feature edits, single traits and
+            joint requests. Those extensions used complementary grids. We did
+            not test every paper variant at every width.
+          </p>
+          <p>
+            A separate shared writer representation had another purpose. It
+            aligned different views of one person. An image-based predictor
+            could choose the corresponding motion recording over a distractor
+            about 71% of the time. That did not make inferred movement a
+            substitute for recording it. Moving the shared code before pooling
+            did not consistently help.
+          </p>
+          <h3 id="student">Could the simulations teach a new reader?</h3>
+          <p>
+            GAN27 varied how many training examples to replace and when to
+            increase that fraction. The top final-stage digital result used
+            direct generation with an adaptive schedule at 128 → 128 → 512. It
+            scored 66.05%, up 1.00 point on its own control. False-left rates
+            rose by 5.26 points on phones and 5.97 on tablets.
+          </p>
+          <p>
+            GAN28 joined the pieces. One sampled code represented a 62-character
+            set. A learned map expanded pooled features into per-character
+            features. The decoder produced points, pen lifts and contact times.
+            We drew the ink, recomputed polar steps and rhythm, then fed those
+            physical outputs into the frozen encoders. The student only saw the
+            resulting features. The adaptive schedule could hold back synthetic
+            replacements when the teacher or discriminator flagged a problem.
+          </p>
+          <figure class="steps">
+            <h4>An extra trip through the pen</h4>
+            <div>
+              <b>One writer code</b
+              ><span
+                >Expand the set summary into features for each of 62
+                characters.</span
+              >
+            </div>
+            <div>
+              <b>Stroke decoder</b
+              ><span
+                >Predict positions, lifts and elapsed time. Render the ink from
+                those same points.</span
+              >
+            </div>
+            <div>
+              <b>Frozen encoders</b
+              ><span
+                >Read the image, polar steps and rhythm again. The student gets
+                only what survived this trip.</span
+              >
+            </div>
+            <div>
+              <b>Real writers</b
+              ><span
+                >Train with a mixture of simulated and real examples. Evaluate
+                on held-out people.</span
+              >
+            </div>
+            <figcaption>
+              In GAN28 the fraction of simulations could change during training.
+              A fixed 50% replacement rate had already hurt the paper reader.
+            </figcaption>
+          </figure>
+          <div
+            class="tab"
+            tabindex="0"
+            role="region"
+            aria-label="Comparison table"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>What changed</th>
+                  <th style="text-align: right">Real-only control</th>
+                  <th style="text-align: right">With synthetic examples</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GAN28 original reader, selected recipe</td>
+                  <td style="text-align: right">69.74%</td>
+                  <td style="text-align: right">71.87%</td>
+                </tr>
+                <tr>
+                  <td>GAN28R combined reader, same recipe</td>
+                  <td style="text-align: right">70.10%</td>
+                  <td style="text-align: right">70.89%</td>
+                </tr>
+                <tr>
+                  <td>GAN28R combined reader, separately selected recipe</td>
+                  <td style="text-align: right">70.10%</td>
+                  <td style="text-align: right">72.05%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            These are real tablet gender, two-band age and hand scores averaged
+            across tasks.
+            <strong
+              >The 71.87% score measures the student on real tablet
+              writers.</strong
+            >
+            None of them supplied education labels. The original selected
+            recipe’s last synthetic bank had only 48.16% recognizable glyphs.
+            The highest combined result increased false-left and false-female
+            rates to 10.55% and 18.29%, from 6.77% and 15.66%. All maxima came
+            from repeated searches on the same 76 writers.
+          </p>
+          <h3 id="decoder">Where did the decoder lose the information?</h3>
+          <figure class="replay" id="speed">
+            <h4>When the number of events can change</h4>
+            <div class="board"></div>
+            <figcaption>
+              GAN32 · Same synthetic request across three decoders. The last two
+              use a new Cartesian path decoder and learned event count. The
+              third also learns unequal intervals. Bars show speed by event on
+              one scale. Seed 42, fold 0, first alphabet.
+            </figcaption>
+          </figure>
+          <ul>
+            <li>
+              <strong>Event count.</strong> The actual tablet traces ranged from
+              5 to 209 events. A fixed 32 missed by 11.55 events per character
+              on average. Predicting count cut that to 4.84. Duration alone
+              already achieved 5.17. Resampling a 32-knot path and generating a
+              native event sequence were separate experiments.
+            </li>
+            <li>
+              <strong>Consistency.</strong> A stronger similarity loss raised
+              writer agreement from 88.84% to 90.82% and cut recovery of the
+              requested change from 54.4% to 43.5%. Preserving a donor could
+              conflict with changing a trait.
+            </li>
+            <li>
+              <strong>Speed and pauses.</strong> A real speed template made
+              generated pauses more realistic but could erase writer-specific
+              information. Cartesian output beat an equal blend with a newly
+              trained polar branch. A separate rhythm code helped pause and
+              duration prediction. It was easier to improve the clock than
+              downstream classification.
+            </li>
+
+            <li>
+              <strong>Rendering.</strong> The same 480 synthetic requests scored
+              35.83% education agreement with a uniform pen and 49.17% with an
+              ink-deposition renderer in one seed. That is evidence of
+              sensitivity to rendering. Neither result supplies ground truth for
+              a human writer’s education.
+            </li>
+          </ul>
+          <p>
+            GAN32 made this tradeoff especially clear. Character recognition
+            rose from 81.87% to 83.24% with a new path model and learned event
+            count. Yet a detector could still distinguish the variable-interval
+            model from real traces using the intervals alone (0.995 AUC). When a
+            student trained with those samples, it scored 68.52% on real tablet
+            writers versus 69.24% with real data alone.
+          </p>
+          <p>
+            We could now ask a more precise question. If the reader can recover
+            a trait from generated features, how much survives once we turn
+            those features into strokes and encode them again?
+          </p>
+          <figure class="loss">
+            <h4>How much of the request made it through?</h4>
+            <div class="lossgrid">
+              <b>GAN33</b><b>Features</b><b>After drawing</b><span>Direct</span
+              ><strong>69.19%</strong><strong>59.64%</strong
+              ><span>Matched Δ</span><strong>73.20%</strong
+              ><strong>59.43%</strong>
+            </div>
+            <figcaption>
+              Using a matched change opened up a four-point lead in feature
+              space. Drawing and reading the strokes erased it. Allowing
+              variable counts nudged matched recovery to 60.46%. These scores
+              measure agreement with synthetic requests.
+            </figcaption>
+          </figure>
+          <figure class="replay" id="closing">
+            <h4>Can a better clock teach a better reader?</h4>
+            <div class="board"></div>
+            <figcaption>
+              GAN33 · One synthetic request with three decoding rules, seed 42
+              and fold 0. Each bar shows speed at one event. The middle version
+              samples the number of events. The last also changes their speed
+              profile.
+            </figcaption>
+          </figure>
+          <p>
+            On real tablet writers, training with the fixed decoder scored
+            70.75% and the count-plus-speed variant reached 71.94%. The rate of
+            right-handed examples called left-handed also climbed from 6.77% to
+            12.64%. That tradeoff helped us decide what to bring back to
+            Inkling.
+          </p>
+          <div class="chapter" id="reader"><b></b> 04 / One reader</div>
+          <h2>What came back into Inkling</h2>
+          <p>
+            The reader and decoder became two research tracks. The reader could
+            use ideas from the generator studies without waiting for realistic
+            synthetic handwriting. P19-E runs forward on real input. Neither
+            training a generator nor asking for a demographic label is part of
+            browser inference.
+          </p>
+          <h3 id="unified">One reader can learn from incomplete records</h3>
+          <p>
+            <strong>P4.</strong> We trained a shared reader with a loss for each
+            observed label. Paper contributes image evidence, gender and
+            education. Digital samples contribute all three views and their
+            recorded sex or gender, age and hand. A teacher gives extra training
+            targets. In one conditional-input study, several consistency models
+            called all 882 motion-only prompts middle school. We stopped
+            treating motion alone as a primary use case. A person drawing on
+            screen gives us both the movement and the image.
+          </p>
+          <p>
+            <strong>P11.</strong> We kept the six views and borrowed separate
+            and joint temporal styles from the generator work. A 64-value writer
+            code trained on different characters across recordings. Four task
+            codes learned individual preferences. On matched prompts, the
+            image-only P11 control reached 60.49% and complete inputs reached
+            71.07%. Removing random input masking during training reduced that
+            complete-input score to 69.46%. Hiding a stream during training can
+            help even when we intend to supply it at inference.
+          </p>
+          <p>
+            <strong>P15–18.</strong> We tested how far we could move off F5.
+            Removing both visual pooling routes lowered paper education from
+            70.33% to 66.07%. High-school recall fell from 56.68% to 43.17%. The
+            pooled image is useful to all tasks, and a direct image route
+            protects education. P19-E has one reader, but still benefits from
+            F5-derived visual features.
+          </p>
+          <h3 id="fusion">When should the model bring the image back?</h3>
+          <p>
+            For each of five ideas, R replaced the last combination and E
+            extended P11. P19 adds a gated pooled image. P20 learns weights over
+            a bank of representations. P21 adds a separate writer vector. P22
+            learns task queries for that bank. P23 adds an independent writer
+            vector to the attention bank. All five E variants beat their R
+            counterparts on the full digital comparison. P19-E’s 71.11% versus
+            P11’s 71.07% was a small difference. Paper education rose 0.29
+            points. P4 still led P19-E by 0.47 points on that paper comparison.
+            A held-back task often did about as well with a fresh head on the
+            same pretrained features.
+          </p>
+          <figure class="steps">
+            <h4>What survived the move to one model?</h4>
+            <div>
+              <b>P4 · share the reader</b
+              ><span
+                >Compute the loss for observed labels only. Give the education
+                estimate a direct route from the paper model.</span
+              >
+            </div>
+            <div>
+              <b>P11 · share style</b
+              ><span
+                >Keep the six original views. Add a joint motion style and let
+                each trait weigh style differently for each symbol.</span
+              >
+            </div>
+            <div>
+              <b>P19-E · revisit the image</b
+              ><span
+                >Keep P11’s combination. Add a learned fraction of the pooled
+                image back into each task just before classification.</span
+              >
+            </div>
+            <figcaption>
+              The generator studies gave us a way to represent a writer’s style.
+              The browser needs only the forward path.
+            </figcaption>
+          </figure>
+          <p><strong>Trace one character through P19-E</strong></p>
+          <ol type="1">
+            <li>
+              Image, polar events and rhythm become three 128-value vectors.
+              Each has its original style projection, giving six views.
+            </li>
+            <li>
+              Early fusion uses four attention heads within a character, then
+              pools characters. Late fusion pools characters separately within
+              each view, aligns the six summaries and averages them. Both
+              outputs are 128-wide.
+            </li>
+            <li>
+              A separate image pool supplies a visual summary. The two fusion
+              outputs, normalized image summary and three availability flags
+              form 387 values. A 387 → 128 → 128 network makes a shared
+              correction.
+            </li>
+            <li>
+              The style branch projects shape, polar, rhythm and joint motion to
+              64 values each. Every character and trait has its own weights over
+              these four sources. For age, polar motion gets 36.1% for p versus
+              24.4% for N. That is a mixing coefficient inside the style branch.
+              It cannot tell us how much one letter caused the final score.
+            </li>
+            <li>
+              Each trait blends early and late features, takes the shared
+              correction, mixes in its own expanded style code and adds a gated
+              visual update. Education starts with a larger direct image term.
+              The writer code provided a training target. It is unnecessary to
+              compute it at inference.
+            </li>
+            <li>
+              Four heads produce 2 + 3 + 2 + 4 scores. For a new visitor, the
+              site averages probabilities from three reader seeds in each of
+              five folds. Digital comparisons use only the three readers whose
+              fold excluded that writer.
+            </li>
+          </ol>
+          <p>
+            <a href="./summary.html#model-p19">Inspect each layer of P19-E →</a>
+          </p>
+          <h3 id="prompt">Twelve characters for the browser</h3>
+          <p>
+            End-to-end tuning improved paper gender and hurt digital performance
+            for all nine model and seed pairs. P19-E’s composite moved from
+            71.12% to 71.14%. We kept the earlier checkpoints. The full study
+            used 56 paper characters and 62 tablet characters. The site asks for
+            ten digits and two optional letters.
+          </p>
+          <p>
+            P26 selected lowercase p and uppercase N for two tasks in both
+            unified readers. P19-E selected e separately for age. Giving age
+            both p and N worked better on the comparison writers. P26 fixed hand
+            to digits. The follow-up below changes that assumption. It is
+            exploratory because we inspected the comparison results before
+            choosing the shared route.
+          </p>
+          <div
+            class="tab"
+            tabindex="0"
+            role="region"
+            aria-label="Comparison table"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Balanced accuracy</th>
+                  <th style="text-align: right">M+ and F5 digits</th>
+                  <th style="text-align: right">M+ and F5 with p N</th>
+                  <th style="text-align: right">P19-E digits</th>
+                  <th style="text-align: right">P19-E with p N</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Tablet gender</td>
+                  <td style="text-align: right">68.81%</td>
+                  <td style="text-align: right">60.65%</td>
+                  <td style="text-align: right">72.20%</td>
+                  <td style="text-align: right">70.71%</td>
+                </tr>
+                <tr>
+                  <td>Tablet age</td>
+                  <td style="text-align: right">53.00%</td>
+                  <td style="text-align: right">56.90%</td>
+                  <td style="text-align: right">45.55%</td>
+                  <td style="text-align: right">57.69%</td>
+                </tr>
+                <tr>
+                  <td>Tablet hand</td>
+                  <td style="text-align: right">59.49%</td>
+                  <td style="text-align: right">55.90%</td>
+                  <td style="text-align: right">56.92%</td>
+                  <td style="text-align: right">61.79%</td>
+                </tr>
+                <tr>
+                  <td>Paper education</td>
+                  <td style="text-align: right">58.80%</td>
+                  <td style="text-align: right">62.00%</td>
+                  <td style="text-align: right">56.80%</td>
+                  <td style="text-align: right">60.20%</td>
+                </tr>
+                <tr>
+                  <td>Equal-weight mean</td>
+                  <td style="text-align: right">60.03%</td>
+                  <td style="text-align: right">58.86%</td>
+                  <td style="text-align: right">57.87%</td>
+                  <td style="text-align: right">62.60%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The previous D f U prompt with different letters for each task
+            averaged <strong>62.32%</strong>. The 0.28-point difference from
+            P19-E with p N does not establish a win. Hand improved on the 45
+            comparison writers but declined on the other 31. Just six comparison
+            writers were left-handed. On phone digits P19-E averaged 68.05%
+            versus 68.25% for M+. Its false-female rate rose from 28.86% to
+            33.74%. There are no phone letters or verified digital education
+            labels in this comparison. The browser keeps M+ as the default and
+            offers P19-E on the same drawings.
+          </p>
+          <div class="chapter" id="next"><b></b> 05 / Open questions</div>
+          <h2>What would change our minds?</h2>
+          <ul>
+            <li>
+              <strong>Reader.</strong> Compare the fixed prompts on fresh paired
+              writers. Include both devices, hand recall, false alarms,
+              calibration and observed digital education. The incumbent prompt
+              is a separate control from switching models on the same p N
+              drawings.
+            </li>
+            <li>
+              <strong>Generator.</strong> Hold the feature request and reader
+              fixed. Compare direct features, decoded traces, and the same
+              traces with individual recorded streams restored. Check
+              legibility, writer consistency, realism and real-writer utility
+              separately.
+            </li>
+            <li>
+              <strong>Missing labels.</strong> A paper reader can check whether
+              generated ink carries a requested label. Only real digital writers
+              with observed education can check the relationship between
+              education and timing. Keep direct transfer and real-only training
+              as controls. Keep the reserved MFHD writers sealed until selection
+              is frozen.
+            </li>
+          </ul>
+        </article>
+      </div>
       <footer>
-        <a class="try" href="./">Try Inkling <span>↗</span></a>
-        <p>Inkling never uploads your drawings.</p>
+        <a href="./summary.html#model-p19">Explore the architecture ↗</a>
+        <a href="./">Try Inkling ↗</a>
       </footer>
     </main>
   </body>

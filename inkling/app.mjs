@@ -1,15 +1,21 @@
-import { setupStudy } from "./study.mjs?v=dfg1";
+import { setupStudy } from "./study.mjs?v=p19a";
 import {
   network,
   motion,
   calibratedHand,
   agePrompt,
-} from "./network.mjs?v=dfg1";
+} from "./network.mjs?v=p19a";
+import { p19, predictP19 } from "./p19-v1.mjs";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
 const promptTest = document.body.hasAttribute("data-prompt-test");
-const standard = promptTest ? "0123456789Dfg" : "0123456789DfU";
+const sharedPrompt = document.body.hasAttribute("data-shared-prompt");
+const standard = sharedPrompt
+  ? "0123456789pN"
+  : promptTest
+    ? "0123456789Dfg"
+    : "0123456789DfU";
 const primary = "M+";
 const stems = { "M+": "mplus", M: "m", "E12-P": "e12p", C4: "temporal" };
 // The collection starts with the same prompt as the demo.
@@ -47,7 +53,7 @@ const slots = Array.from(symbols, (s, i) => {
 });
 
 async function load() {
-  async function asset(descriptor, binary) {
+  async function asset(descriptor, binary, decoder = network) {
     const grab = async (file) => {
       const r = await fetch("./" + file);
       if (!r.ok) throw Error("Could not load model");
@@ -64,12 +70,17 @@ async function load() {
       ).join("");
       if (hex !== meta.sha256) throw Error("Incomplete download");
     }
-    return { meta, net: network(meta, weights) };
+    return { meta, net: decoder(meta, weights) };
   }
   const vis = await asset("model.json", "weights.bin");
   const loaded = new Map();
   async function get(name) {
     if (!loaded.has(name)) {
+      if (name === "P19-E") {
+        const { net } = await asset("p19-v1.json", "p19-v1.bin", p19);
+        loaded.set(name, net);
+        return net;
+      }
       const stem = stems[name];
       const { meta, net } = await asset(stem + ".json", stem + ".bin");
       if (
@@ -171,9 +182,11 @@ function refresh() {
   paint(ctx, pages[pos], 720);
   const optional = pos >= 10;
   $("step").textContent = optional
-    ? "Letter " + (pos - 9) + " of 3"
+    ? "Letter " + (pos - 9) + " of " + (standard.length - 10)
     : "Digit " + (pos + 1) + " of 10";
-  $("remaining").textContent = optional ? "Optional" : "3 optional letters";
+  $("remaining").textContent = optional
+    ? "Optional"
+    : standard.length - 10 + " optional letters";
   const label = document.createElement("strong");
   label.textContent = symbols[pos];
   $("prompt").replaceChildren(
@@ -184,7 +197,7 @@ function refresh() {
         : "Lowercase ",
     label,
   );
-  $("skip").hidden = promptTest || !optional;
+  $("skip").hidden = promptTest || !optional || (sharedPrompt && pos === 11);
   if (promptTest) $("remaining").textContent = pos + 1 + " of 13 characters";
   $("skip").textContent =
     pos === 12 ? "See results with D and f" : "See results with digits only";
@@ -384,12 +397,17 @@ function prepareMessage(scores, n, samples) {
   const input = tools.size === 1 ? [...tools][0] : "mixed";
   const scored = standard.slice(0, n);
   const motionSymbols =
-    selected === "M" || selected === "M+" ? scored : scored.slice(0, 10);
+    sharedPrompt || selected === "M" || selected === "M+"
+      ? scored
+      : scored.slice(0, 10);
   const prompt =
     "0–9" + (scored.length > 10 ? " + " + [...scored.slice(10)].join(" ") : "");
   study.prepare({
     motionModel: selected,
-    ...(promptTest ? { agePrompt: agePrompt(motionSymbols) } : {}),
+    ...(promptTest || sharedPrompt
+      ? { agePrompt: agePrompt(motionSymbols) }
+      : {}),
+    ...(sharedPrompt ? { handPrompt: scored } : {}),
     sexPrompt: motionSymbols.slice(0, 12),
     drawings: pages.slice(0, n),
     samples,
@@ -399,7 +417,12 @@ function prepareMessage(scores, n, samples) {
     ...(collection ? { scoredPrompt: scored } : {}),
   });
   summaryLines = [
-    "Inkling · " + selected + " + F5 · " + prompt + " · " + input,
+    "Inkling · " +
+      selected +
+      (selected === "P19-E" ? " · " : " + F5 · ") +
+      prompt +
+      " · " +
+      input,
     "Model scores (%)",
   ];
   for (const [key, title, names] of traits) {
@@ -409,7 +432,12 @@ function prepareMessage(scores, n, samples) {
       names.join("/") +
       ") " +
       Array.from(values, (v) => (v * 100).toFixed(1)).join("/");
-    if (key === "education" && scores.baseline) {
+    if (key === "hand" && scores.handBaseline) {
+      summaryLines.push(
+        row("Handedness 0–9", scores.handBaseline),
+        row("Handedness " + prompt, scores.hand),
+      );
+    } else if (key === "education" && scores.baseline) {
       summaryLines.push(
         row("Education 0–9", scores.baseline),
         row("Education " + prompt, scores.education),
@@ -501,15 +529,34 @@ function predict(
   samples = drawings.map(pixels),
   ensemble = models.temporal,
 ) {
-  const n = ensemble[0].calibration ? samples.length : 10;
+  if (typeof ensemble === "function")
+    return predictP19(ensemble, samples, drawings.map(motion), fold);
+  const n = sharedPrompt || ensemble[0].calibration ? samples.length : 10;
   const digits = samples.slice(0, n);
   const visual = models.visual.map((m) => digits.map(m.visual));
   const paths = drawings.slice(0, n).map(motion);
   const predictions = ensemble
     .filter((m) => fold === null || m.fold === fold)
     .map((m) =>
-      m.classify(visual[m.static], paths, { prompt: standard.slice(0, n) }),
+      m.classify(visual[m.static], paths, {
+        prompt: standard.slice(0, n),
+        fullPrompt: sharedPrompt,
+      }),
     );
+  const handBaseline =
+    sharedPrompt && n > 10
+      ? calibratedHand(
+          aggregate(
+            ensemble
+              .filter((m) => fold === null || m.fold === fold)
+              .map((m) =>
+                m.classify(visual[m.static].slice(0, 10), paths.slice(0, 10)),
+              ),
+            "hand",
+          ),
+          ensemble[0].calibration,
+        )
+      : null;
   const tokens = models.visual.map((m) => samples.map(m.token));
   const education = (n) =>
     aggregate(
@@ -524,6 +571,7 @@ function predict(
       ensemble[0].calibration,
     ),
     education: education(samples.length),
+    handBaseline,
     baseline: samples.length > 10 ? education(10) : null,
   };
 }
@@ -543,17 +591,25 @@ function showModel(name, ensemble) {
   selected = name;
   for (const b of switches)
     b.setAttribute("aria-pressed", String(b.dataset.model === name));
-  const isStyle = !!ensemble[0].calibration;
+  const isStyle = !!ensemble[0]?.calibration;
   const notes = {
+    "P19-E":
+      "P19-E uses shape, movement and timing for all four scores, including education.",
     "M+": "M+ gives rare left-handed examples less weight than M. It made fewer false left calls but missed more left-handed writers.",
     M: "M gives left-handed examples more weight than M+. Both models use shape, movement and rhythm, plus a style view of each.",
     "E12-P":
-      "E12-P uses movement direction and distance. It reads only the digits for motion.",
-    C4: "C4 uses positions along each stroke. It reads only the digits for motion.",
+      "E12-P uses movement direction and distance. It uses the same drawings for each task.",
+    C4: "C4 uses positions along each stroke. It uses the same drawings for each task.",
   };
-  $("modelNote").textContent = notes[name] + " Education stays on F5.";
+  $("modelNote").textContent =
+    notes[name] + (name === "P19-E" ? "" : " Education stays on F5.");
   if (!collection) {
-    if (promptTest) {
+    if (sharedPrompt) {
+      $("description").textContent =
+        n === 10
+          ? "All four scores use your digits. Try p and N to compare."
+          : "All four scores use 0–9, p and N. Changes for handedness and education show percentage points (pp) from your digits alone.";
+    } else if (promptTest) {
       $("description").textContent =
         (isStyle
           ? "Age uses 0, 1, 3, 6, 8, 9, D, f and g. Recorded sex uses all digits plus D and f. Handedness uses digits only."
@@ -578,7 +634,11 @@ function showModel(name, ensemble) {
         title,
         names,
         scores[key],
-        key === "education" ? scores.baseline : null,
+        key === "education"
+          ? scores.baseline
+          : key === "hand"
+            ? scores.handBaseline
+            : null,
       ),
     ),
   );

@@ -37,7 +37,7 @@ function convPool(input, side, w, b) {
   return result;
 }
 
-function softmax(x) {
+export function softmax(x) {
   const top = Math.max(...x),
     exp = Array.from(x, (v) => Math.exp(v - top));
   const sum = exp.reduce((a, b) => a + b, 0);
@@ -146,6 +146,127 @@ function eventConv(x, w, bias, length) {
   return y;
 }
 
+export function tensorOps(tensors, pool = "fusion.pool.") {
+  function dense(x, name, relu = false) {
+    const w = tensors[name + ".weight"],
+      out =
+        tensors[name + ".bias"]?.slice() ??
+        new Float32Array(w.length / x.length);
+    let k = 0;
+    for (let i = 0; i < out.length; i++) {
+      let s = out[i];
+      for (let j = 0; j < x.length; j++) s += x[j] * w[k++];
+      out[i] = relu ? Math.max(0, s) : s;
+    }
+    return out;
+  }
+  function norm(x, name) {
+    const mean = x.reduce((a, b) => a + b, 0) / x.length;
+    const sigma = Math.sqrt(
+      x.reduce((a, b) => a + (b - mean) ** 2, 0) / x.length + 1e-5,
+    );
+    if (!name) return x.map((v) => (v - mean) / sigma);
+    return x.map(
+      (v, i) =>
+        ((v - mean) / sigma) * tensors[name + ".weight"][i] +
+        tensors[name + ".bias"][i],
+    );
+  }
+  function visual(pixels) {
+    if (pixels.length !== 784) throw Error("Expected a 28 by 28 image");
+    let z = Float32Array.from(pixels, (v) => v / 255);
+    for (const [layer, side] of [
+      [0, 28],
+      [3, 14],
+      [6, 7],
+    ]) {
+      const name = "encoder." + layer;
+      z = convPool(z, side, tensors[name + ".weight"], tensors[name + ".bias"]);
+    }
+    return dense(z, "encoder.10", true);
+  }
+
+  function transform(z) {
+    for (const [n, f] of [
+      ["norm1", "mix"],
+      ["norm2", "ff"],
+    ]) {
+      const h = dense(norm(z, pool + n), pool + f + ".0", true);
+      const delta = dense(h, pool + f + ".3");
+      z = z.map((v, i) => v + delta[i]);
+    }
+    return z;
+  }
+  function pooledTokens(tokens) {
+    const mean = new Float32Array(128);
+    for (const t of tokens)
+      for (let i = 0; i < 128; i++) mean[i] += t[i] / tokens.length;
+    const delta = dense(dense(mean, pool + "post.0", true), pool + "post.2");
+    return mean.map((v, i) => v + delta[i]);
+  }
+  function encode(points, arm) {
+    const length = points.length / 4;
+    let x = new Float32Array(length * 4);
+    for (let j = 0; j < length; j++) {
+      x[j] = 2 * points[4 * j];
+      x[length + j] = 2 * points[4 * j + 1];
+      x[2 * length + j] = Math.log1p(60 * points[4 * j + 2]);
+      x[3 * length + j] = points[4 * j + 3];
+    }
+    const root = "events." + arm + ".";
+    for (let j = 0; j < 3; j++) {
+      const k = root + "convs." + j;
+      x = eventConv(x, tensors[k + ".weight"], tensors[k + ".bias"], length);
+    }
+    const feat = new Float32Array(240);
+    for (let w = 0; w < 4; w++) {
+      const start = Math.ceil((w * length) / 4),
+        end = Math.ceil(((w + 1) * length) / 4);
+      for (let c = 0; c < 48; c++) {
+        for (let j = start; j < end; j++) {
+          const v = x[c * length + j];
+          feat[w * 48 + c] += v / (end - start);
+          feat[192 + c] = Math.max(feat[192 + c], v);
+        }
+      }
+    }
+    const z = norm(dense(feat, root + "project.0"), root + "project.1");
+    return z.map((v) => Math.max(0, v));
+  }
+  function fuse(views) {
+    const tokens = views.map((v, i) =>
+      dense(
+        v.map((t, j) => t + tensors["fusion.modality"][128 * i + j]),
+        "fusion.qkv",
+      ),
+    );
+    const attended = new Float32Array(96);
+    // One query per stream for each head. Average their outputs before the projection.
+    for (const query of tokens) {
+      for (let h = 0; h < 96; h += 24) {
+        const weights = softmax(
+          tokens.map((key) => {
+            let sum = 0;
+            for (let j = h; j < h + 24; j++) sum += query[j] * key[96 + j];
+            return sum / Math.sqrt(24);
+          }),
+        );
+        for (let j = h; j < h + 24; j++)
+          for (let i = 0; i < views.length; i++)
+            attended[j] += (weights[i] * tokens[i][192 + j]) / views.length;
+      }
+    }
+    const delta = dense(attended, "fusion.out");
+    return norm(
+      delta.map(
+        (v, j) =>
+          v + views.reduce((sum, row) => sum + row[j], 0) / views.length,
+      ),
+    );
+  }
+  return { dense, norm, visual, transform, pooledTokens, encode, fuse };
+}
+
 export function network(meta, buffer) {
   const data = new Float32Array(buffer);
   if (data.length !== meta.models.length * meta.size)
@@ -156,68 +277,8 @@ export function network(meta, buffer) {
       const i = idx * meta.size + start;
       tensors[name] = data.subarray(i, i + len);
     }
-    function dense(x, name, relu = false) {
-      const w = tensors[name + ".weight"],
-        out =
-          tensors[name + ".bias"]?.slice() ??
-          new Float32Array(w.length / x.length);
-      let k = 0;
-      for (let i = 0; i < out.length; i++) {
-        let s = out[i];
-        for (let j = 0; j < x.length; j++) s += x[j] * w[k++];
-        out[i] = relu ? Math.max(0, s) : s;
-      }
-      return out;
-    }
-    function norm(x, name) {
-      const mean = x.reduce((a, b) => a + b, 0) / x.length;
-      const sigma = Math.sqrt(
-        x.reduce((a, b) => a + (b - mean) ** 2, 0) / x.length + 1e-5,
-      );
-      if (!name) return x.map((v) => (v - mean) / sigma);
-      return x.map(
-        (v, i) =>
-          ((v - mean) / sigma) * tensors[name + ".weight"][i] +
-          tensors[name + ".bias"][i],
-      );
-    }
-    function visual(pixels) {
-      if (pixels.length !== 784) throw Error("Expected a 28 by 28 image");
-      let z = Float32Array.from(pixels, (v) => v / 255);
-      for (const [layer, side] of [
-        [0, 28],
-        [3, 14],
-        [6, 7],
-      ]) {
-        const name = "encoder." + layer;
-        z = convPool(
-          z,
-          side,
-          tensors[name + ".weight"],
-          tensors[name + ".bias"],
-        );
-      }
-      return dense(z, "encoder.10", true);
-    }
-    const pool = meta.staticHash ? "fusion.pool." : "head.";
-    function transform(z) {
-      for (const [n, f] of [
-        ["norm1", "mix"],
-        ["norm2", "ff"],
-      ]) {
-        const h = dense(norm(z, pool + n), pool + f + ".0", true);
-        const delta = dense(h, pool + f + ".3");
-        z = z.map((v, i) => v + delta[i]);
-      }
-      return z;
-    }
-    function pooledTokens(tokens) {
-      const mean = new Float32Array(128);
-      for (const t of tokens)
-        for (let i = 0; i < 128; i++) mean[i] += t[i] / tokens.length;
-      const delta = dense(dense(mean, pool + "post.0", true), pool + "post.2");
-      return mean.map((v, i) => v + delta[i]);
-    }
+    const { dense, norm, visual, transform, pooledTokens, encode, fuse } =
+      tensorOps(tensors, meta.staticHash ? "fusion.pool." : "head.");
     function scores(tokens) {
       const pooled = pooledTokens(tokens);
       const head = (name) =>
@@ -226,72 +287,18 @@ export function network(meta, buffer) {
     }
     if (!meta.staticHash)
       return { visual, token: (im) => transform(visual(im)), scores };
-    function encode(points, arm) {
-      const length = points.length / 4;
-      let x = new Float32Array(length * 4);
-      for (let j = 0; j < length; j++) {
-        x[j] = 2 * points[4 * j];
-        x[length + j] = 2 * points[4 * j + 1];
-        x[2 * length + j] = Math.log1p(60 * points[4 * j + 2]);
-        x[3 * length + j] = points[4 * j + 3];
-      }
-      const root = "events." + arm + ".";
-      for (let j = 0; j < 3; j++) {
-        const k = root + "convs." + j;
-        x = eventConv(x, tensors[k + ".weight"], tensors[k + ".bias"], length);
-      }
-      const feat = new Float32Array(240);
-      for (let w = 0; w < 4; w++) {
-        const start = Math.ceil((w * length) / 4),
-          end = Math.ceil(((w + 1) * length) / 4);
-        for (let c = 0; c < 48; c++) {
-          for (let j = start; j < end; j++) {
-            const v = x[c * length + j];
-            feat[w * 48 + c] += v / (end - start);
-            feat[192 + c] = Math.max(feat[192 + c], v);
-          }
-        }
-      }
-      const z = norm(dense(feat, root + "project.0"), root + "project.1");
-      return z.map((v) => Math.max(0, v));
-    }
-    function fuse(views) {
-      const tokens = views.map((v, i) =>
-        dense(
-          v.map((t, j) => t + tensors["fusion.modality"][128 * i + j]),
-          "fusion.qkv",
-        ),
-      );
-      const attended = new Float32Array(96);
-      // One query per stream for each head. Average their outputs before the projection.
-      for (const query of tokens) {
-        for (let h = 0; h < 96; h += 24) {
-          const weights = softmax(
-            tokens.map((key) => {
-              let sum = 0;
-              for (let j = h; j < h + 24; j++) sum += query[j] * key[96 + j];
-              return sum / Math.sqrt(24);
-            }),
-          );
-          for (let j = h; j < h + 24; j++)
-            for (let i = 0; i < views.length; i++)
-              attended[j] += (weights[i] * tokens[i][192 + j]) / views.length;
-        }
-      }
-      const delta = dense(attended, "fusion.out");
-      return norm(
-        delta.map(
-          (v, j) =>
-            v + views.reduce((sum, row) => sum + row[j], 0) / views.length,
-        ),
-      );
-    }
     const style = !!meta.calibration;
     const dual = style || meta.architecture === "E12-P";
-    function classify(visuals, paths, { legacyFullSex = false, prompt } = {}) {
+    function classify(
+      visuals,
+      paths,
+      { legacyFullSex = false, prompt, fullPrompt = false } = {},
+    ) {
       if (
         visuals.length !== paths.length ||
-        !(style ? [10, 12, 13] : [10]).includes(paths.length)
+        !(style ? [10, 12, 13] : fullPrompt ? [10, 12] : [10]).includes(
+          paths.length,
+        )
       )
         throw Error("Unsupported motion prompt");
       const streams = [
@@ -345,7 +352,7 @@ export function network(meta, buffer) {
       // The last letter belongs to age and education only.
       // Replay older research exports with their original 13-character readout.
       if (paths.length === 13 && !legacyFullSex) result.sex = readout(12).sex;
-      if (paths.length > 10) result.hand = readout(10).hand;
+      if (paths.length > 10 && !fullPrompt) result.hand = readout(10).hand;
       return result;
     }
     return { ...meta.models[idx], classify, calibration: meta.calibration };

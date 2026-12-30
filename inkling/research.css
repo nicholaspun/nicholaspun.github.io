@@ -980,3 +980,25 @@ footer p {
   color: var(--blue);
   font-size: clamp(10px, 1.7vw, 13px);
 }
+
+.style-lab {
+  border-block: 1px solid var(--line);
+  margin: 24px 0;
+  padding: 22px 0;
+}
+.glyph-pick { display:grid; grid-template-columns:repeat(12,1fr); gap:4px; margin-bottom:10px; }
+.glyph-pick button { padding:9px 0; font: 600 16px system-ui; border-radius:9px; }
+.glyph-pick button[aria-pressed=true] { background:var(--blue); color:white; }
+#styleWeights { padding: 14px 0 0; font-variant-numeric:tabular-nums; }
+#styleWeights div { display:grid; grid-template-columns:100px 1fr 55px; align-items:center; gap:6px; padding:5px 0; font-size:14px; }
+#styleWeights b { text-align:right; }
+#styleWeights i { height:10px; border-radius:6px; background:linear-gradient(to right,var(--blue) var(--weight),#e8eaf6 var(--weight)); }
+@media(max-width:600px){
+  .glyph-pick { grid-template-columns:repeat(6,1fr); }
+  #architectureChoice strong {display:none;}
+  #architectureChoice .switch {width:100%;}
+  #architectureChoice .switch button {padding-inline:3px;white-space:nowrap;}
+  #architectureChoice .switch button[data-architecture=p19] {flex:1.4;}
+  .style-lab .switch button { padding-inline:2px; font-size:12px; }
+  #styleWeights div { grid-template-columns:83px 1fr 45px; font-size:13px; }
+}
