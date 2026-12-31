@@ -1,12 +1,13 @@
 import { asset, raster } from "./ink.mjs";
-import { setupStudy } from "./study.mjs?v=p19a";
+import { setupStudy } from "./study.mjs?v=d8";
 import {
   network,
   motion,
   calibratedHand,
   agePrompt,
 } from "./network.mjs?v=p19a";
-import { p19, predictP19 } from "./p19-v1.mjs";
+import { p19, predictP19 } from "./p19-v1.mjs?v=d8";
+import { loadP28, segments } from "./p28-v1.mjs";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
@@ -18,7 +19,7 @@ const standard = sharedPrompt
   : promptTest
     ? "0123456789Dfg"
     : "0123456789DfU";
-const primary = "M+";
+const primary = sharedPrompt ? "P28+D8" : "M+";
 const stems = { "M+": "mplus", M: "m", "E12-P": "e12p", C4: "temporal" };
 // The collection starts with the same prompt as the demo.
 const english = [
@@ -59,6 +60,11 @@ async function load() {
   const loaded = new Map();
   async function get(name) {
     if (!loaded.has(name)) {
+      if (name === "P28+D8") {
+        const { net } = await loadP28();
+        loaded.set(name, net);
+        return net;
+      }
       if (name === "P19-E") {
         const { net } = await asset("p19-v1.json", "p19-v1.bin", p19);
         loaded.set(name, net);
@@ -352,7 +358,7 @@ function prepareMessage(scores, n, samples) {
   summaryLines = [
     "Inkling · " +
       selected +
-      (selected === "P19-E" ? " · " : " + F5 · ") +
+      (["P19-E", "P28+D8"].includes(selected) ? " · " : " + F5 · ") +
       prompt +
       " · " +
       input,
@@ -463,7 +469,12 @@ function predict(
   ensemble = models.temporal,
 ) {
   if (typeof ensemble === "function")
-    return predictP19(ensemble, samples, drawings.map(motion), fold);
+    return predictP19(
+      ensemble,
+      samples,
+      drawings.map((d) => ({ ...motion(d), segments: segments(d) })),
+      fold,
+    );
   const n = sharedPrompt || ensemble[0].calibration ? samples.length : 10;
   const digits = samples.slice(0, n);
   const visual = models.visual.map((m) => digits.map(m.visual));
@@ -526,6 +537,8 @@ function showModel(name, ensemble) {
     b.setAttribute("aria-pressed", String(b.dataset.model === name));
   const isStyle = !!ensemble[0]?.calibration;
   const notes = {
+    "P28+D8":
+      "P28 adds a second reading of movement to P19-E for recorded sex and handedness. D8 also weighs the directions you drew. Age and education stay on P19-E.",
     "P19-E":
       "P19-E uses shape, movement and timing for all four scores, including education.",
     "M+": "M+ gives rare left-handed examples less weight than M. It made fewer false left calls but missed more left-handed writers.",
@@ -535,7 +548,8 @@ function showModel(name, ensemble) {
     C4: "C4 uses positions along each stroke. It uses the same drawings for each task.",
   };
   $("modelNote").textContent =
-    notes[name] + (name === "P19-E" ? "" : " Education stays on F5.");
+    notes[name] +
+    (["P19-E", "P28+D8"].includes(name) ? "" : " Education stays on F5.");
   if (!collection) {
     if (sharedPrompt) {
       $("description").textContent =

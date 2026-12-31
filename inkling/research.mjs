@@ -1,4 +1,4 @@
-import { drawArchitecture } from "./architecture.mjs";
+import { drawArchitecture } from "./architecture.mjs?v=d8";
 import { motion } from "./network.mjs?v=six1";
 const $ = (id) => document.getElementById(id);
 const blue = "#354bc9",
@@ -104,7 +104,7 @@ point.addEventListener("input", () => {
   display("path");
 });
 let architecture = "mplus";
-const selectedPoint = { p19: 8, mplus: 8, m: 8, e12p: 8, c4: 14 };
+const selectedPoint = { p28: 8, p19: 8, mplus: 8, m: 8, e12p: 8, c4: 14 };
 const cartesianText = [
   "Cartesian coordinates · x and y",
   "Where was the finger?",
@@ -381,7 +381,8 @@ function fromAnchor() {
   if (location.hash === "#model-p19") chooseArchitecture("p19");
   else if (location.hash === "#model-c4") chooseArchitecture("c4");
   else if (location.hash === "#model-e12p") chooseArchitecture("e12p");
-  else chooseArchitecture(location.hash === "#model-m" ? "m" : "mplus");
+  else if (location.hash === "#model-mplus") chooseArchitecture("mplus");
+  else chooseArchitecture(location.hash === "#model-m" ? "m" : "p28");
 }
 window.addEventListener("hashchange", fromAnchor);
 fromAnchor();

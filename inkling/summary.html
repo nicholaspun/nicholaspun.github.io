@@ -15,8 +15,8 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
-    <link rel="stylesheet" href="./research.css?v=p19a" />
-    <script type="module" src="./research.mjs?v=story1"></script>
+    <link rel="stylesheet" href="./research.css?v=d8" />
+    <script type="module" src="./research.mjs?v=d8"></script>
     <link rel="stylesheet" href="./flow.css" />
   </head>
   <body>
@@ -64,14 +64,37 @@
         </figure>
       </div>
       <nav aria-label="Research sections">
-        <a href="#findings">Results</a
+        <a href="#latest">Results</a
         ><a href="./research.html">Research timeline ↗</a
         ><a href="#model">Inside the model</a><a href="#letters">p and N</a
         ><a href="#data">Data &amp; limits</a>
       </nav>
 
+      <section id="latest">
+        <div class="eyebrow"><b></b> The current reader · P28+D8</div>
+        <h2>Which way did you <em>draw the line?</em></h2>
+        <p>Two people can leave the same crossbar on a seven while drawing it in opposite directions. The new default gives that difference a direct vote on handedness. It also reads movement separately for each character before combining the evidence.</p>
+        <table>
+          <caption>Same writers and prompts across readers</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">M+ / F5</th><th scope="col">P19-E</th><th scope="col">P28+D8</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Phone average</th><td>68.25%</td><td>68.05%</td><td>70.06%</td></tr>
+          <tr><th scope="row">Tablet average</th><td>60.27%</td><td>67.56%</td><td>70.22%</td></tr>
+          <tr><th scope="row">Phone hand</th><td>79.94%</td><td>80.13%</td><td>83.50%</td></tr>
+          <tr><th scope="row">Tablet hand</th><td>59.27%</td><td>67.08%</td><td>73.53%</td></tr>
+          <tr><th scope="row">Paper education</th><td>61.45%</td><td>60.40%</td><td>60.90%</td></tr>
+          </tbody>
+        </table>
+        <p>Each digital average gives equal weight to balanced accuracy for recorded sex, age and hand. Hand appears separately to show where the largest gain came from. Compared with M+, the tablet average rose 9.95 percentage points (95% interval +5.58 to +14.59). The phone gain of 1.82 points is less certain (−0.35 to +4.13).</p>
+        <p><strong>A tradeoff on tablets.</strong> The share of right-handed samples called left fell from 17.0% to 6.3%. The share of male-labeled samples called female rose from 7.0% to 14.9%, while recall for female-labeled samples rose from 39.4% to 70.9%. On phones that false-positive rate fell from 28.9% to 27.2%, with slightly lower recall.</p>
+        <details><summary>What the numbers cover</summary>
+        <p>We replayed 502 digit sets from 251 phone writers. The new browser reader reproduced the three phone results on the recorded strokes. The 76 tablet writers each wrote digits, p and N five times. Tablet data uses a gender proxy and two age groups. Each digital writer was scored by the fold that excluded them. The intervals resample writers 5,000 times. We used these folds repeatedly during development.</p>
+        <p>Paper accuracy covers 2,000 MFHD validation writers using the twelve characters. The paper version of P28 adds a visual style classifier. The browser takes timed input, so age and education are identical to P19-E on the same drawings. Neither digital study recorded education. The final paper test remains sealed.</p>
+        <p><a href="./reader-results.csv">Download all metrics and paired intervals (CSV)</a></p></details>
+        <p><a href="#model-p28">Explore the architecture →</a> · <a href="./benchmark.html">Compare generated writing →</a></p>
+      </section>
       <section id="findings">
-        <div class="eyebrow"><b></b> 01 / Phone results</div>
+        <div class="eyebrow"><b></b> 01 / Earlier phone results</div>
         <h2>Handedness was easiest to predict.</h2>
         <p>
           We selected two sets of 0–9 for each of 251 adults in the
@@ -169,7 +192,7 @@
           </tbody>
         </table>
         <p>
-          These four use F5 for education. The fifth option,
+          These four use F5 for education. Another option,
           <a href="#model-p19">P19-E</a>, gives all four tasks a shared model.
           In a separate replay of the same phone inputs, P19-E scored 80.1% for
           hand, 65.6% for recorded sex and 58.5% for age. Neither digital study
@@ -271,7 +294,7 @@
           instead of three. The two groups had different writers, so these
           scores cannot isolate the effect of the device.
         </p>
-        <h3>Why M+ opens first</h3>
+        <h3>Why we originally picked M+</h3>
         <p>
           M+ called fewer right-handed samples left-handed. In the Chrome phone
           replay, those errors fell from 31 for M to 25 for M+ out of 444. M+
@@ -292,7 +315,7 @@
       </section>
 
       <section id="model">
-        <span id="model-p19" class="model-anchor"></span
+        <span id="model-p28" class="model-anchor"></span><span id="model-p19" class="model-anchor"></span
         ><span id="model-m" class="model-anchor"></span
         ><span id="model-mplus" class="model-anchor"></span
         ><span id="model-c4" class="model-anchor"></span
@@ -301,13 +324,14 @@
         <h2>One seven, <em>three views.</em></h2>
         <p>
           Imagine drawing a seven, lifting your finger and adding a crossbar.
-          All five models see the finished shape and where you slowed down.
+          All six models see the finished shape and where you slowed down.
           Switch models to see how each represents your path.
         </p>
         <div id="architectureChoice" hidden>
           <strong>Architecture</strong>
           <div class="switch" role="group" aria-label="Choose a model diagram">
-            <button aria-pressed="true" data-architecture="mplus">M+</button>
+            <button aria-pressed="true" data-architecture="p28">P28+D8</button>
+            <button aria-pressed="false" data-architecture="mplus">M+</button>
             <button aria-pressed="false" data-architecture="p19">P19-E</button>
             <button aria-pressed="false" data-architecture="m">M</button>
             <button aria-pressed="false" data-architecture="e12p">E12-P</button>
@@ -372,6 +396,7 @@
           </figcaption>
         </figure>
         <div aria-live="polite">
+          <h3 class="architecture-title" data-for="p28" hidden>P28+D8 reads movement two more ways</h3>
           <h3 class="architecture-title" data-for="p19" hidden>
             P19-E shares one reader across four tasks
           </h3>
@@ -388,6 +413,7 @@
             C4 combines the clues once
           </h3>
         </div>
+        <p data-for="p28" hidden>P28 uses the same P19-E network. It reads the polar features a second time, keeping each character in its own slot. D8 counts movement in eight overlapping directions and contributes only to handedness. Select a box for details.</p>
         <p data-for="p19" hidden>
           The model keeps the six views from M+, then learns which parts of a
           writer’s style to use for each character and each task. Education now
@@ -419,7 +445,7 @@
             <div id="inspector" aria-live="polite"></div>
           </div>
         </div>
-        <div class="architecture weights" data-for="p19" hidden>
+        <div class="architecture weights" data-for="p19 p28" hidden>
           <div class="style-lab">
             <div class="stage">Inspect the learned style weights</div>
             <div
@@ -500,14 +526,14 @@
             centered x and y positions, a zero timing channel and a count of
             lifts in the bin. Travel between strokes adds no length.
           </p>
-          <p data-for="e12p m mplus p19">
+          <p data-for="e12p m mplus p19 p28">
             <b>Polar motion.</b> For two consecutive points in the same stroke,
             subtract their positions to get Δx and Δy. Divide by the drawing’s
             longer side to normalize scale. The distance is r = √(Δx² + Δy²).
             The angle θ starts at the right and increases clockwise because
             screen y increases downward.
           </p>
-          <p data-for="e12p m mplus p19">
+          <p data-for="e12p m mplus p19 p28">
             The four input channels are cos θ, sin θ, log(1 + 60r) and a
             stroke-start flag. The first two are Δx/r and Δy/r. Using both keeps
             directions on either side of 0° close together. If r is zero, both
@@ -522,7 +548,7 @@
           </p>
           <p>
             <b>Two separate motion CNNs.</b>
-            <span data-for="e12p m mplus p19"
+            <span data-for="e12p m mplus p19 p28"
               >Polar motion keeps the original event count. Rhythm has 32
               positions.</span
             ><span data-for="c4" hidden
@@ -538,9 +564,9 @@
         </details>
         <details class="layers">
           <summary>Fusion, shared pooling and task heads</summary>
-          <p data-for="e12p m mplus p19">
+          <p data-for="e12p m mplus p19 p28">
             <b>Early fusion.</b> Start with three normalized vectors per digit
-            in E12-P. M, M+ and P19-E add three style vectors using independent
+            in E12-P. M, M+, P19-E and P28+D8 add three style vectors using independent
             128 × 128 linear maps followed by normalization. Add a learned label
             for each view, then project to queries, keys and values. Four
             attention heads, each 24 features wide, compare all views of the
@@ -578,7 +604,7 @@
             models trained without that writer. For a new visitor we average all
             15 probability vectors per task.
           </p>
-          <p data-for="p19" hidden>
+          <p data-for="p19 p28" hidden>
             <b>P19-E fusion.</b> The image and two fused vectors have 128
             features each. With three input flags, a 387 → 128 → 128 network
             with GELU gives the shared correction. The joint style map uses 256
@@ -600,7 +626,7 @@
           <p>
             C4, E12-P, M and M+ use three F5 image models to score education
             separately. P19-E reuses F5’s image features and pooling inside its
-            own education head. All five choices compare education on the full
+            own education head. All six choices compare education on the full
             prompt with the digits alone.
           </p>
         </details>

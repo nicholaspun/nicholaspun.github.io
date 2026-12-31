@@ -1,7 +1,8 @@
 import { asset, raster } from "./ink.mjs";
 import { gan16, sampleStyle, toStrokes, alphabet } from "./gan16.mjs";
 import { motion } from "./network.mjs?v=p19a";
-import { p19, predictP19 } from "./p19-v1.mjs";
+import { predictP19 } from "./p19-v1.mjs?v=d8";
+import { loadP28, segments } from "./p28-v1.mjs";
 
 const $ = (id) => document.getElementById(id);
 const { pixels } = raster();
@@ -89,7 +90,7 @@ function generate(fresh) {
   $("results").replaceChildren();
   $("status").textContent = "";
   $("read").disabled = false;
-  $("read").textContent = "Run P19-E";
+  $("read").textContent = "Run P28+D8";
   $("playback").disabled = false;
   drawSheet();
 }
@@ -265,30 +266,34 @@ function showComparison(labels, scores) {
       " of " +
       specified +
       " requested labels matched the reader’s top choices. Percentages are model scores."
-    : "No labels requested. Here are P19-E’s top choices.";
+    : "No labels requested. Here are P28+D8’s top choices.";
 }
 $("read").onclick = async () => {
   const sample = current;
   $("read").disabled = true;
   $("status").textContent = reader
     ? "Reading the strokes…"
-    : "Loading P19-E and reading the strokes…";
+    : "Loading P28+D8 and reading the strokes…";
   try {
-    reader ??= asset("p19-v1.json", "p19-v1.bin", p19);
+    reader ??= loadP28();
     const { meta, net } = await reader;
     if (current !== sample) return;
     const drawings = Array.from(
       meta.prompt,
       (symbol) => sample.glyphs[symbol].strokes,
     );
-    const scores = predictP19(net, drawings.map(pixels), drawings.map(motion));
+    const scores = predictP19(
+      net,
+      drawings.map(pixels),
+      drawings.map((d) => ({ ...motion(d), segments: segments(d) })),
+    );
     showComparison(sample.labels, scores);
     $("read").textContent = "Read complete";
   } catch (e) {
     reader = null;
     if (current !== sample) return;
     $("status").textContent =
-      "P19-E couldn’t read this sheet. Please try again.";
+      "P28+D8 couldn’t read this sheet. Please try again.";
     $("read").disabled = false;
     console.error(e);
   }

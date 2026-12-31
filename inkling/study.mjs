@@ -139,7 +139,9 @@ export function setupStudy({ traits, answers, strokeInfo }) {
       ),
       models: {
         motion: result.motionModel,
-        image: result.motionModel === "P19-E" ? "P19-E" : "F5",
+        image: ["P19-E", "P28+D8"].includes(result.motionModel)
+          ? result.motionModel
+          : "F5",
       },
       ...(result.handPrompt
         ? { hand_prompt: result.handPrompt, education_prompt: symbols }
@@ -225,7 +227,9 @@ export function setupStudy({ traits, answers, strokeInfo }) {
         data.input +
         " · " +
         data.motionModel +
-        (data.motionModel === "P19-E" ? " · JSON" : " + F5 · JSON");
+        (["P19-E", "P28+D8"].includes(data.motionModel)
+          ? " · JSON"
+          : " + F5 · JSON");
       clearConsent();
     },
     reset(restart) {

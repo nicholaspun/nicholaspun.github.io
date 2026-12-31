@@ -16,7 +16,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
     <link rel="stylesheet" href="./research.css?v=p19a" />
-    <script type="module" src="./journal.mjs"></script>
+    <script type="module" src="./journal.mjs?v=d8"></script>
     <link rel="stylesheet" href="./journal.css" />
   </head>
   <body>
@@ -76,7 +76,7 @@
           ><a class="major" href="#reader">One reader</a
           ><a class="minor" href="#fusion">Extra fusion</a
           ><a class="minor" href="#prompt">The prompt</a
-          ><a class="major" href="#next">Open questions</a>
+          ><a class="major" href="#direction-readout">Reading direction</a><a class="minor" href="#bank">Testing the pens</a><a class="major" href="#next">Open questions</a>
         </aside>
         <article>
           <div class="chapter" id="paper"><b></b> 01 / Paper</div>
@@ -551,7 +551,7 @@
             additional education objective raised requested education from
             25.69% to 34.86%. All four requests survived together in only 6.56%
             of the education-guided examples.
-            <a href="./generate.html">Try the GAN16 generator with P19-E →</a>
+            <a href="./generate.html">Try the GAN16 generator with P28+D8 →</a>
           </p>
           <figure class="fork pen">
             <h4>GAN16 · One path feeds two kinds of evidence</h4>
@@ -1234,10 +1234,24 @@
             writers were left-handed. On phone digits P19-E averaged 68.05%
             versus 68.25% for M+. Its false-female rate rose from 28.86% to
             33.74%. There are no phone letters or verified digital education
-            labels in this comparison. The browser keeps M+ as the default and
-            offers P19-E on the same drawings.
+            labels in this comparison. At that point we kept M+ as the default and offered P19-E on the same drawings.
           </p>
-          <div class="chapter" id="next"><b></b> 05 / Open questions</div>
+          <div class="chapter" id="direction-readout"><b></b> 05 / Reading direction</div>
+          <h2>What did the average leave out?</h2>
+          <p>We spent a long time trying to give a generator more information. A simpler change helped the reader. We went back to the features it already had, before it averaged the characters together.</p>
+          <p>Imagine writing a 4 and a 7. Both have a horizontal line. A single average can tell us how often you moved right. Keeping a slot for each digit tells us whether you moved right <em>on the 4</em>. P28 gives a second classifier the slots, the average and the spread of the polar features. Its votes count for 35% of the scores for recorded sex and hand.</p>
+          <p>For hand we also tried counting stroke directions directly. A hard bin puts two nearly identical movements on opposite sides of a boundary. P37D8 lets each movement vote for several nearby directions, with longer movements carrying more weight. We learned where to center eight directions and how wide each should be.</p>
+          <figure><h4>How one hand score comes together</h4>
+          <p>65% of the P19-E score + 35% from the polar classifier → P28</p>
+          <p>65% of P28 + 35% from the eight direction bins → hand score</p>
+          <figcaption>Each reader blends scores before softmax. The browser averages the resulting probabilities across 15 readers. Age and education stay on P19-E.</figcaption></figure>
+          <p>On phones we recovered 42 of 58 left-handed samples, up from 38 with M+, while false left calls fell from 25 to 24 out of 444. The two samples per writer are linked. Other measures moved in both directions, especially on tablets. <a href="./summary.html#latest">Compare the readers and their errors →</a></p>
+          <h3 id="bank">Would better-looking letters teach a better reader?</h3>
+          <p>We split the job in two. The first generator uses diffusion to sample a set of features for one writer. The second chooses a stroke family for each character, adjusts its shape and rhythm and refines the coordinates. Rendering those strokes gives the image. That keeps the drawing and the path tied together.</p>
+          <p>In GAN61 we let shape and timing change independently within a family. One pen used eight ways to change the shape and four to change timing. Another could use up to 64 and 32, learning how many to keep. More room to move could help writers look different, or just add noise.</p>
+          <p id="bank-result">GAN61A recovered 84.3% of education requests in paper-style writing, up from 58.6% with GAN16. But when we asked the tablet branch for all four labels at once, education recovery fell to chance. On the short prompt, teaching the reader with GAN61A changed the real-only result by just +0.03 points. We kept GAN16 in the demo and P28+D8 as the reader.</p>
+          <p><a href="./benchmark.html">Replay the same request and compare the measurements →</a></p>
+          <div class="chapter" id="next"><b></b> 06 / Open questions</div>
           <h2>What would change our minds?</h2>
           <ul>
             <li>
@@ -1266,7 +1280,7 @@
         </article>
       </div>
       <footer>
-        <a href="./summary.html#model-p19">Explore the architecture ↗</a>
+        <a href="./summary.html#model-p28">Explore the architecture ↗</a>
         <a href="./">Try Inkling ↗</a>
       </footer>
     </main>

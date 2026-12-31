@@ -1,8 +1,16 @@
 // Rows describe the computation. Long edges run around the outside of the graph.
 const graph = document.getElementById("graph");
 const inspector = document.getElementById("inspector");
-const title = { m: "M", mplus: "M+", p19: "P19-E", e12p: "E12-P", c4: "C4" };
+const title = {
+  p28: "P28+D8",
+  m: "M",
+  mplus: "M+",
+  p19: "P19-E",
+  e12p: "E12-P",
+  c4: "C4",
+};
 const gates = {
+  p28: [46, 44.9, 59.1, 50.4],
   m: [46.1, 45.8, 55.5],
   mplus: [46.1, 45.8, 55.4],
   p19: [46, 44.9, 59.1, 50.4],
@@ -13,7 +21,7 @@ const motion =
 const pooling =
   "Two residual blocks transform each character (128 → 256 → 128, ReLU). Average across characters, then apply a smaller residual block (128 → 32 → 128).";
 function model(key) {
-  const unified = key === "p19",
+  const unified = key === "p19" || key === "p28",
     cart = key === "c4",
     style = unified || key === "m" || key === "mplus";
   const views = style ? 6 : 3;
@@ -174,6 +182,41 @@ function model(key) {
     rows.push(["f5", "heads"]);
     edges.push(["input", "f5", "left"], [cart ? "late" : "blend", "heads"]);
   }
+  if (key === "p28") {
+    nodes.heads = [
+      "P19-E heads",
+      "11 logits",
+      "Each task gets a linear classifier. Age and education go straight to softmax. Recorded sex and handedness also get a second opinion from the polar features.",
+      "2 + 3 + 2 + 4",
+    ];
+    nodes.ridge = [
+      "Polar readout",
+      "P28 · 35%",
+      "Center the 128 polar features on the training average for each symbol. A ridge classifier reads the mean, spread and individual character slots. Blend its scores with P19-E for recorded sex and hand.",
+      "65% neural + 35% polar",
+    ];
+    nodes.angle = [
+      "Direction",
+      "D8 · 8 bins",
+      "Resample each glyph to 32 points. Ignore jumps across lifts. Each segment in the first four strokes votes by length across eight overlapping compass directions. Training adjusts the centers and widths of the circular curves. Separate classifiers read the ten and twelve character prompts.",
+      "8 votes × 10 or 12 glyphs",
+    ];
+    nodes.final = [
+      "Combine scores",
+      "15 readers",
+      "Handedness gets one last blend with D8. The other scores pass through unchanged. Each fold and seed converts its scores to probabilities, then the browser averages all fifteen. When a drawing cannot fit the 32 points, the polar blend alone supplies hand scores.",
+      "Hand · 65% P28 + 35% D8",
+    ];
+    rows.pop();
+    rows.push(["ridge", "heads", "angle"], ["final"]);
+    edges.push(
+      ["path", "ridge", "left"],
+      ["input", "angle", "right"],
+      ["heads", "final"],
+      ["ridge", "final"],
+      ["angle", "final"],
+    );
+  }
   return { nodes, rows, edges };
 }
 let redraw = () => {};
@@ -284,5 +327,13 @@ export function drawArchitecture(key) {
         .map((l) => l.path)
         .join("");
   };
-  inspect(key === "p19" ? "update" : key === "c4" ? "late" : "blend");
+  inspect(
+    key === "p28"
+      ? "angle"
+      : key === "p19"
+        ? "update"
+        : key === "c4"
+          ? "late"
+          : "blend",
+  );
 }

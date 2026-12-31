@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Seven pens · Inkling</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css?v=d8" />
+    <style>
+      main {
+        width: min(1080px, 92%);
+        margin: 48px auto 80px;
+        display: block;
+      }
+      h1 {
+        font-size: clamp(46px, 7vw, 86px);
+        margin: 16px 0 22px;
+      }
+      h2 {
+        font-size: clamp(32px, 4vw, 50px);
+        margin: 44px 0 14px;
+      }
+      p {
+        max-width: 78ch;
+        line-height: 1.6;
+      }
+      a {
+        color: #3146b9;
+      }
+      header nav {
+        display: flex;
+        gap: 15px;
+      }
+      header nav a {
+        font-size: 15px;
+        text-decoration: none;
+      }
+      #strip {
+        display: grid;
+        grid-template-columns: repeat(16, 1fr);
+        gap: 5px;
+        margin: 22px 0;
+      }
+      #strip button,
+      select,
+      #play {
+        min-height: 40px;
+        padding: 4px;
+        border: 1px solid #deddd5;
+        border-radius: 10px;
+        background: white;
+        font: 600 16px system-ui;
+        cursor: pointer;
+        color: inherit;
+      }
+      #strip button[aria-pressed="true"],
+      #play {
+        background: #354bc9;
+        color: white;
+      }
+      #play {
+        padding-inline: 18px;
+        display: block;
+      }
+      #strip button:nth-last-child(-n + 3) {
+        border-style: solid;
+      }
+      #strip button {
+        aspect-ratio: auto;
+      }
+      header .brand {
+        text-decoration: none;
+        color: inherit;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+        margin: 20px 0;
+      }
+      .tools input {
+        accent-color: #354bc9;
+        flex: 1;
+        min-width: 95px;
+      }
+      output {
+        font: 14px monospace;
+        min-width: 68px;
+      }
+      #pens {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      article {
+        background: #fff;
+        border-radius: 18px;
+        border: 1px solid #deddd5;
+        padding: 18px;
+        min-width: 0;
+      }
+      article b {
+        font: 600 22px Georgia;
+        letter-spacing: -0.04em;
+      }
+      article:first-child {
+        border-color: #354bc9;
+      }
+      article small {
+        display: block;
+        font-size: 13px;
+        color: #565853;
+      }
+      canvas {
+        position: static;
+        touch-action: auto;
+        cursor: auto;
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 10px auto;
+      }
+      article footer {
+        display: flex;
+        justify-content: space-between;
+        font: 13px monospace;
+        flex-wrap: wrap;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 850px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 12px 8px;
+        border-bottom: 1px solid #deddd5;
+        text-align: right;
+      }
+      th:first-child {
+        text-align: left;
+      }
+      tbody tr:first-child {
+        background: #edeffa;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: #3146b9;
+        margin: 22px 0;
+      }
+      @media (max-width: 760px) {
+        main {
+          margin-top: 26px;
+        }
+        #strip {
+          grid-template-columns: repeat(8, 1fr);
+          gap: 4px;
+        }
+        #pens {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+        }
+        article {
+          padding: 12px;
+        }
+        article small {
+          min-height: 2.6em;
+        }
+        article footer small {
+          min-height: 0;
+        }
+        header nav a {
+          font-size: 13px;
+        }
+        header nav {
+          gap: 10px;
+        }
+        .tools label {
+          width: 100%;
+        }
+        th,
+        td {
+          font-size: 14px;
+          padding: 9px 4px;
+        }
+        #strip button {
+          min-width: 0;
+        }
+      }
+    </style>
+    <script type="module" src="./bank.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand"
+        ><svg viewBox="0 0 56 36" aria-hidden="true">
+          <path
+            d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"
+          /></svg
+        >Inkling</a
+      >
+      <nav>
+        <a href="./generate.html">Generate</a
+        ><a href="./research.html#bank">Timeline</a>
+      </nav>
+    </header>
+    <main>
+      <div class="eyebrow"><b></b> Generator benchmark · Synthetic only</div>
+      <h1>One request, <em>seven pens.</em></h1>
+      <p>
+        Each pen wrote the same 62 characters. Pick one and replay the strokes.
+        Orange dots mark where the pen touches down. Switch takes to see what
+        changes when the simulated writer stays the same.
+      </p>
+      <details id="keyboard" open>
+        <summary>Choose a character · <strong id="symbol">4</strong></summary>
+        <div id="strip" role="group" aria-label="Choose a character"></div>
+      </details>
+      <div class="tools">
+        <label
+          >Sheet
+          <select id="draw">
+            <option value="0">Writer A · first take</option>
+            <option value="1">Writer A · second take</option>
+            <option value="2">Writer B · first take</option>
+          </select></label
+        >
+        <button id="play">Replay</button
+        ><input
+          aria-label="Playback time"
+          type="range"
+          min="0"
+          max="1000"
+          value="1000"
+          id="time"
+        /><output id="clock" for="time"></output>
+      </div>
+      <div id="pens" role="group" aria-label="Seven simulated pens"></div>
+      <p class="note">
+        These synthetic drawings are the first two writer draws in fold 0, seed
+        42. All use the same tablet request (female, 18–24, right hand). A and B
+        identify random inputs within each model. The same seed can produce a
+        different style in another model.
+      </p>
+      <h2>What did a second reader see?</h2>
+      <p>
+        The same paper request can look different depending on the pen. GAN61A
+        made the requested education category much easier to recover from
+        paper-style samples. An independent reader matched it 84.3% of the time,
+        up from 58.6% for GAN16. Recognizing the characters themselves got
+        slightly harder. Giving GAN61E a larger adjustable set of shape and
+        timing controls brought no clear advantage.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Pen</th>
+              <th scope="col">Glyph</th>
+              <th scope="col">Gender on paper</th>
+              <th scope="col">Education on paper</th>
+              <th scope="col">Digital</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">GAN16</th>
+              <td>78.2%</td>
+              <td>50.1%</td>
+              <td>58.6%</td>
+              <td>59.3%</td>
+            </tr>
+            <tr>
+              <th scope="row">GAN58</th>
+              <td>77.1%</td>
+              <td>82.6%</td>
+              <td>83.6%</td>
+              <td>68.7%</td>
+            </tr>
+            <tr>
+              <th scope="row">GAN61A</th>
+              <td>77.6%</td>
+              <td>84.7%</td>
+              <td>84.3%</td>
+              <td>69.2%</td>
+            </tr>
+            <tr>
+              <th scope="row">GAN61E</th>
+              <td>76.3%</td>
+              <td>83.2%</td>
+              <td>84.0%</td>
+              <td>69.0%</td>
+            </tr>
+            <tr>
+              <th scope="row">GAN62D</th>
+              <td>77.7%</td>
+              <td>82.6%</td>
+              <td>85.1%</td>
+              <td>69.3%</td>
+            </tr>
+            <tr>
+              <th scope="row">GAN63T</th>
+              <td>77.1%</td>
+              <td>83.0%</td>
+              <td>83.3%</td>
+              <td>69.4%</td>
+            </tr>
+            <tr>
+              <th scope="row">GAN64G</th>
+              <td>76.0%</td>
+              <td>78.1%</td>
+              <td>83.8%</td>
+              <td>68.6%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        The glyph column measures recognition of 62 tablet characters. The paper
+        columns use a separate set of 56 characters and a reader trained on
+        paper. Digital averages recovery of recorded sex or its proxy, age and
+        hand across the tablet requests. These are scores on synthetic samples.
+      </p>
+      <h2>How much did the writing change?</h2>
+      <p>
+        A second attempt should resemble the first without tracing it exactly.
+        On real tablets, another attempt by the same writer was closer in path
+        than a different writer’s attempt 84.1% of the time. GAN16 landed near
+        chance at 51.8%. GAN61A went past the real reference to 94.5%. Its
+        repeat drawings varied less than half as much as real repeats in our
+        image comparison.
+      </p>
+      <p>
+        A fresh classifier combining shape and movement could still separate
+        synthetic tablet sheets from real ones. Even when we left the target
+        generator out of detector training, its AUC was 0.978 for GAN16 and
+        1.000 rounded for GAN61A. A score of 0.5 means chance. The detector can
+        pick up sampling artifacts invisible in the finished letter.
+      </p>
+      <h2>Would we switch?</h2>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Reader training</th>
+              <th scope="col">Short prompt</th>
+              <th scope="col">Full set</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Original P28+D8</th>
+              <td>69.09%</td>
+              <td>73.06%</td>
+            </tr>
+            <tr>
+              <th scope="row">Real only</th>
+              <td>68.73%</td>
+              <td>72.43%</td>
+            </tr>
+            <tr>
+              <th scope="row">With GAN16</th>
+              <td>68.63%</td>
+              <td>71.99%</td>
+            </tr>
+            <tr>
+              <th scope="row">With GAN61A</th>
+              <td>68.75%</td>
+              <td>73.41%</td>
+            </tr>
+            <tr>
+              <th scope="row">With GAN61E</th>
+              <td>68.70%</td>
+              <td>73.34%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Eight measures on real writers. Short means digits, plus p and N where
+        available. Full means 56 paper characters, 62 tablet characters and the
+        same ten phone digits.
+      </p>
+      <p>
+        Inkling keeps GAN16 and the original P28+D8 predictor. On short prompts,
+        training with GAN61A scored 68.75% against 68.73% for real-only training
+        and 69.09% before either update. False left calls on phones rose from
+        5.86% with real-only training to 8.33%. With the full character sets,
+        GAN61A reached 73.41% against 72.43% real-only, but the gain over the
+        untouched reader was only 0.35 points (95% interval −0.25 to +1.04).
+      </p>
+      <p>
+        <strong
+          >The deciding test for the demo was changing all four labels
+          together.</strong
+        >
+        GAN61A recovered only 24.9% of education requests in that setting,
+        compared with 54.9% for GAN16. For the demo, we want legible characters,
+        a believable range of repeat attempts and better recovery of requests in
+        the same drawing. For training, the deciding evidence is an improvement
+        on real writers without costly changes in false positives or recall. We
+        evaluate those decisions separately.
+      </p>
+      <details>
+        <summary>How we ran the comparison</summary>
+        <p>
+          We matched five writer folds and three seeds per generator. Each label
+          combination got six simulated writers and two attempts per writer.
+          Changing a single label kept the random inputs fixed. The phone check
+          uses ten digits and twelve profiles. The tablet check uses all 62
+          symbols and eight profiles. Paper covers eight gender and education
+          combinations. The three groups have different labels and prompts.
+        </p>
+        <p>
+          We also tried all 48 combinations together. That asks for education on
+          a tablet and an age band the tablet training set lacks. Chance for
+          education is 25%. The newer generator learns education on its paper
+          branch. Its tablet branch never saw that label in training. We have no
+          real timed education examples to verify these requests.
+        </p>
+        <p>
+          The geometry and timing checks use 32-point trajectories. They
+          preserve stroke boundaries and summarize how much time went into each
+          part of a path. They cannot establish whether tiny pauses or pen-up
+          durations look natural. We trained fresh classifiers on separate
+          images, movement or both. Each classifier saw the first four simulated
+          writer draws and scored the last two against held-out real writers. A
+          second check left the entire target pen out of training.
+        </p>
+        <p>
+          For training utility we replaced a quarter of the supervised
+          classification examples in each batch at the same positions. We
+          measured after 25 updates against a matched real-only continuation.
+          The eight-task average gives equal weight to paper gender and
+          education accuracy, plus three balanced accuracies on each digital
+          dataset. It differs from the results page, which measures the site
+          prompts and omits paper gender. Intervals resample writers, with all
+          repeats kept together. These are exploratory comparisons on reused
+          development folds.
+        </p>
+        <p>
+          <a href="./generator-results.csv">Generator metrics (CSV)</a> ·
+          <a href="./training-results.csv">Real-writer results (CSV)</a> ·
+          <a href="./summary.html#latest">Read the predictor results</a>
+        </p>
+      </details>
+    </main>
+  </body>
+</html>

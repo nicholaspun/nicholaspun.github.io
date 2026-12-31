@@ -2,7 +2,7 @@ import { digits, shared, plans, traces, roundtrip } from "./draws.mjs";
 
 // Preserve bookmarks to the previous one-page results and model guide.
 const legacy =
-  /^#(model(-mplus|-m|-e12p|-p19|-c4)?|letters|data|findings|devices|comparison)$/;
+  /^#(model(-mplus|-m|-e12p|-p19|-p28|-c4)?|letters|data|findings|devices|comparison)$/;
 function routeBookmark() {
   if (legacy.test(location.hash))
     location.replace("./summary.html" + location.hash);

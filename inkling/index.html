@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · A handwriting experiment</title>
-<link rel="stylesheet" href="./style.css?v=p19a">
+<link rel="stylesheet" href="./style.css?v=d8">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs?v=p19a"></script>
+<script type="module" src="./app.mjs?v=d8"></script>
 </head>
 <body data-shared-prompt>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
@@ -45,7 +45,8 @@
 <div class="model-row">
 <strong>Model</strong>
 <div class="model-toggle" role="group" aria-label="Model">
-<button type="button" data-model="M+" aria-pressed="true">M+</button>
+<button type="button" data-model="P28+D8" aria-pressed="true">P28+D8</button>
+<button type="button" data-model="M+" aria-pressed="false">M+</button>
 <button type="button" data-model="P19-E" aria-pressed="false">P19-E</button>
 <button type="button" data-model="M" aria-pressed="false">M</button>
 <button type="button" data-model="E12-P" aria-pressed="false">E12-P</button>
@@ -110,8 +111,8 @@
 <h2 id="about">How it works</h2>
 <p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9, stop for a first result or add lowercase p and uppercase N. Every model reads the same set for all four scores.</p>
 <p>M+ and M read the finished shape, movement direction and distance, and rhythm. Each also learns a view of your writing style from each input. M+ reduces the training weight of left-handed examples. Each motion estimate averages 15 models. Compare them on the same drawings.</p>
-<p>All five learned from adults writing digits with a finger in <a href="https://github.com/PhilipCorr/numeral-gesture-dataset">Numeral Gestures</a>. M, M+ and P19-E also learned from adults using a stylus in <a href="https://github.com/CognitiveModeling/DigiLeTs">DigiLeTs</a>. The studies recorded sex or gender differently. These scores cannot establish gender identity.</p>
-<p>P19-E combines shape, movement and timing in one model for all four estimates. The other choices use F5 to score education from images alone. We have no touchscreen education labels to verify either approach. Compare the <a href="./summary.html#model-p19">P19-E architecture</a> with the others.</p>
+<p>All six learned from adults writing digits with a finger in <a href="https://github.com/PhilipCorr/numeral-gesture-dataset">Numeral Gestures</a>. M, M+, P19-E and P28+D8 also learned from adults using a stylus in <a href="https://github.com/CognitiveModeling/DigiLeTs">DigiLeTs</a>. The studies recorded sex or gender differently. These scores cannot establish gender identity.</p>
+<p>P19-E combines shape, movement and timing in one model for all four estimates. P28+D8 adds two ways to read movement. The other four choices use F5 to score education from images alone. We have no touchscreen education labels to verify either approach. Compare the <a href="./summary.html#model-p28">P28+D8 architecture</a> with the others.</p>
 <p>These categories do not describe everyone. The percentages are model outputs, not verified probabilities about you. Don’t use them to make decisions about people.</p>
 <p>There are no accounts, analytics or drawing uploads. You can export a research file on the results screen. Only share it if you want your handwriting used for training and evaluation. Refresh clears this tab’s samples. Your browser downloads the model files from the site.</p>
 <p><a href="./summary.html" target="_blank" rel="noopener noreferrer">Results and architecture ↗</a> · <a href="./research.html" target="_blank" rel="noopener noreferrer">Research timeline ↗</a></p>

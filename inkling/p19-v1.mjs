@@ -33,7 +33,11 @@ function trunkOps(tensors) {
         (k, j) => norm(dense(views[j], k)),
       );
       const all = views.concat(styles);
-      return { styles, tokens: [...all, fuse(all)].map((x) => transform(x)) };
+      return {
+        polar: views[1],
+        styles,
+        tokens: [...all, fuse(all)].map((x) => transform(x)),
+      };
     });
     return (n) => {
       const rows = stream.slice(0, n);
@@ -47,6 +51,7 @@ function trunkOps(tensors) {
         visual: imagePool.pooledTokens(visualTokens.slice(0, n)),
         late: norm(aligned),
         early: norm(pool(6)),
+        polar: rows.map((r) => r.polar),
         styles: rows.map((r) => r.styles),
       };
     };
@@ -104,13 +109,13 @@ function readout(tensors, ids) {
             : mixed + hidden[j];
         return base + m * (style[j] - base) + correction * visual[j];
       });
-      out[key] = softmax(dense(z, "heads." + t));
+      out[key] = dense(z, "heads." + t);
     });
     return out;
   };
 }
 
-export function p19(meta, buffer) {
+export function p19(meta, buffer, adjust = null) {
   const data = new Float32Array(buffer);
   if (
     meta.architecture !== "P19-E" ||
@@ -143,7 +148,23 @@ export function p19(meta, buffer) {
         const pool = f.project(images, paths);
         const digits = pool(10),
           all = images.length === 10 ? digits : pool(12);
-        return f.heads.map((h) => ({ all: h(all), digits: h(digits) }));
+        return f.heads.map((h, i) => {
+          function scores(row) {
+            const out = h(row);
+            if (adjust)
+              adjust(
+                f.fold,
+                i,
+                row.polar,
+                paths.slice(0, row.polar.length),
+                out,
+              );
+            for (const k of Object.keys(out)) out[k] = softmax(out[k]);
+            return out;
+          }
+          const a = scores(digits);
+          return { all: all === digits ? a : scores(all), digits: a };
+        });
       });
   };
 }
