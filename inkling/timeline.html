@@ -16,8 +16,8 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
     <link rel="stylesheet" href="./research.css?v=path73" />
-    <script type="module" src="./journal.mjs?v=path73"></script>
-    <link rel="stylesheet" href="./journal.css" />
+    <script type="module" src="./journal.mjs?v=stroke75"></script>
+    <link rel="stylesheet" href="./journal.css?v=stroke75" />
   </head>
   <body>
     <header>
@@ -76,7 +76,11 @@
           ><a class="major" href="#reader">One reader</a
           ><a class="minor" href="#fusion">Extra fusion</a
           ><a class="minor" href="#prompt">The prompt</a
-          ><a class="major" href="#direction-readout">Reading direction</a><a class="minor" href="#bank">Testing the pens</a><a class="major" href="#two-pens">Two pens</a><a class="minor" href="#path-reader">Reading the path</a><a class="major" href="#next">Open questions</a>
+          ><a class="major" href="#direction-readout">Reading direction</a><a class="minor" href="#bank">Testing the pens</a><a class="major" href="#two-generators">Two generators</a>
+          <a class="minor" href="#broken-ink">Broken strokes</a>
+          <a class="minor" href="#checks">Discriminators</a>
+          <a class="minor" href="#shared-clock">Inside GAN73JDH</a>
+          <a class="major" href="#two-pens">Two pens</a><a class="minor" href="#path-reader">Reading the path</a><a class="major" href="#next">Open questions</a>
         </aside>
         <article>
           <div class="chapter" id="paper"><b></b> 01 / Paper</div>
@@ -1247,11 +1251,69 @@
           <figcaption>Each reader blends scores before softmax. The browser averages the resulting probabilities across 15 readers. At this stage, age and education still came from P19-E.</figcaption></figure>
           <p>On phones we recovered 42 of 58 left-handed samples, up from 38 with M+, while false left calls fell from 25 to 24 out of 444. The two samples per writer are linked. Other measures moved in both directions, especially on tablets. <a href="./summary.html#latest">Compare the readers and their errors →</a></p>
           <h3 id="bank">Would better-looking letters teach a better reader?</h3>
-          <p>We split the job in two. The first generator uses diffusion to sample a set of features for one writer. The second chooses a stroke family for each character, adjusts its shape and rhythm and refines the coordinates. Rendering those strokes gives the image. That keeps the drawing and the path tied together.</p>
+          <p>We could train a reader on generated features alone, or turn those features into handwriting and train on the result. The second route gave us something we could inspect. It also gave the pen a chance to lose information.</p>
           <p>In GAN61 we let shape and timing change independently within a family. One pen used eight ways to change the shape and four to change timing. Another could use up to 64 and 32, learning how many to keep. More room to move could help writers look different, or just add noise.</p>
           <p id="bank-result">GAN61A recovered 84.3% of education requests in paper-style writing, up from 58.6% with GAN16. But when we asked the tablet branch for all four labels at once, education recovery fell to chance. On the short prompt, teaching the reader with GAN61A changed the real-only result by just +0.03 points. At that point we kept GAN16 in the demo and P28+D8 as the reader.</p>
           <p><a href="./benchmark.html">Replay the same request and compare the measurements →</a></p>
-          <div class="chapter" id="two-pens"><b></b> 06 / Two pens</div>
+          <div class="chapter" id="two-generators"><b></b> 06 / Two generators</div>
+          <h2>Was the mistake in the writer or the pen?</h2>
+          <p>We could ask for a writer with a particular set of labels and get back a convincing set of numbers. Then we’d turn those numbers into strokes and lose much of what the reader had picked up. If the letter came out wrong, where should we look?</p>
+          <p>We gave the two jobs separate tests. <strong>G1</strong> imagines a writer across the alphabet. Its output is a set of features, so we can compare those features with the ones our reader extracts from real writers. <strong>G2</strong> draws a particular character. We can give it features from real writing and see what survives a trip through the pen.</p>
+          <figure>
+            <h4>Follow one F through GAN73JDH</h4>
+            <ol class="penflow">
+              <li><strong>G1 · Sample a writer</strong>Start with labels and noise. Diffusion produces a set of feature and style vectors, one entry per character.</li>
+              <li><strong>Planner · Choose a family</strong>Use the entry for F to weight different ways of drawing it. The chosen family fixes the stroke order and lift positions.</li>
+              <li><strong>G2 · Make an attempt</strong>Adjust the template with the requested traits, shared writer noise and fresh variation. Refine the clock along the path.</li>
+              <li><strong>Read it back</strong>Render the ink from the same 32 timed contacts. Check the letter and the movement. Separately, ask a reader which requested traits came through across the set.</li>
+            </ol>
+            <figcaption>In the demo we saved G1’s synthetic plans ahead of time. G2 draws in your browser. The labels and noise also reach the pen directly, so a recovered label alone can’t tell us how much G1 contributed.</figcaption>
+          </figure>
+          <p>In GAN45–48 we tried to make the second job easier. Instead of asking the pen to invent every point, we gave it a starting shape. The planner in GAN47B picked among up to eight families per character. The pen could then learn small corrections. That distinction mattered when a writer changed how they drew the same letter.</p>
+          <p>We tried giving G1 more room, too. In GAN56 we compared 240 configurations, including changes to compression and the way we sampled a writer. The highest short-prompt score after training with generated examples was 68.55%, against 68.53% for the existing reader. A bigger representation alone gave us little reason to change the reader.</p>
+          <h3 id="broken-ink">The F that scored 99.3%</h3>
+          <p>In GAN62–64 we let shape and timing use different families, changed how many ways each could vary, and let the model move the stroke starts. GAN66 trained both generators and the reader together for longer. Some letters came apart. GAN67 improved recognition, yet more than one in five generated tablet characters still had a pen-down jump longer than 30% of the character’s extent.</p>
+          <p>So we taught the model to decide where the pen lifted as it adjusted the coordinates. GAN68 could remove an accidental diagonal across an E. It also found another way to avoid long lines. It could lift the pen over and over.</p>
+          <figure class="replay" id="breaks">
+            <h4>Watch the pen lift along a single line</h4>
+            <div class="board"></div>
+            <figcaption>Three synthetic requests from the original investigation, replayed across models. GAN68 and GAN69C use visual and motion feedback here. The recognizer gave the first F 99.3% confidence. Switch to capital I to see ten isolated taps, or zero to see a broken loop.</figcaption>
+          </figure>
+          <p>GAN69C matched the distribution of stroke counts for each character. That helped across many drawings, but the six-stroke F in the middle still has three taps. In GAN70 we kept the selected family’s lifts fixed and let the pen adjust each stroke separately. The F on the right has three strokes and no taps. Keeping the strokes intact also preserves legitimate dots on i and j.</p>
+          <h3 id="checks">What should a discriminator notice?</h3>
+          <p>The recognizer saw a 28 × 28 image. At that scale, neighboring dots can look like a line. Our early motion verifier could see the path too, but with its feedback the generator still averaged 2.71 strokes per tablet character. Real writers averaged 1.46. A pass told us very little about which part of a drawing was believable.</p>
+          <p>We started making controlled mistakes in real traces. Cut a stroke without moving any points. Move one bar without changing its shape. Borrow the rhythm of another recording of the same letter. Now we could ask which mistakes a new discriminator learned to catch, and how often it rejected the original.</p>
+          <figure>
+            <h4>One change at a time</h4>
+            <dl class="penchecks">
+              <dt>V5 → V6 · Lift the pen once</dt>
+              <dd>We linked each pen contact to regions of the image, then widened the motion network. In the matched V6 comparison, detection of one extra lift rose from 41.8% to 53.4%. The wider model still caught only 4.5% of displaced strokes.</dd>
+              <dt>V7 · Move a stroke</dt>
+              <dd>Teach the network to prefer an original over its displaced copy. With the new examples, training losses and architecture together, V7I caught 54.3% of displaced strokes, up from 4.4% with V7A.</dd>
+              <dt>V8 · Change only the clock</dt>
+              <dd>Keep the path and total time fixed. After training on paired rhythms, V8B caught 50.1% of timing substitutions, up from 9.7% with V8A.</dd>
+            </dl>
+            <figcaption>Detection rates on deliberately edited tablet traces from held-out writers. Each test targets a different error. Even plausible timing can come from another recording.</figcaption>
+          </figure>
+          <p>We kept a mix of models. V1 checks whether the image fits the prompt. V7D and V7I give overlapping feedback on continuity and placement. We took just the timing head from V8B. The combined check rejected 1.28% of genuine tablet drawings overall, but 14% of those with four or more strokes. Complex letters still give it trouble.</p>
+          <p>We also kept a separate real-versus-generated detector. It could use tiny differences in point spacing to spot a synthetic trace. That’s useful for finding flaws in our sampling process, but it doesn’t tell the pen how to fix an F.</p>
+          <h3 id="shared-clock">What should change on the second try?</h3>
+          <p>GAN71 went back to GAN16’s templates and gave each writer a preferred way of drawing each character. We used the five real tablet repeats to estimate how often to reuse that preference. A writer could usually draw an F the same way and occasionally choose another family.</p>
+          <p>Then we held the drawing still and changed the clock. GAN72 tried sharing part of the rhythm across attempts, learning timing at eight positions along each stroke, and letting the same twelve adjustments influence both shape and time. The last option let the clock respond to the curve the pen actually drew.</p>
+          <figure>
+            <h4>Why we kept GAN73JDH</h4>
+            <dl class="penchecks">
+              <dt>J · Joint shape and timing</dt>
+              <dd>The same adjustments change the path and clock. A final timing correction sees the resulting path.</dd>
+              <dt>D · Latent deltas</dt>
+              <dd>Hold G1’s noise fixed and change one observed trait. Compare the average shift in generated features with the difference between real training groups. The gains were mixed. We kept this constant while comparing verifiers.</dd>
+              <dt>H · Hybrid feedback</dt>
+              <dd>Give G2 the four checks above. On simulated tablet writing, the share both recognized and accepted rose from 65.8% with the earlier checks to 68.4%.</dd>
+            </dl>
+            <figcaption>The verifiers never see demographic labels. A separate frozen reader supplies feedback on observed traits. We train G1 first, then hold its choices fixed while tuning the pen.</figcaption>
+          </figure>
+          <p>We tried one more loss to make the same writer recognizable across different letters. Matching improved from 57.9% to 60.6%, but recognition plus acceptance fell to 66.6%. We chose JDH for the demo and kept cross-letter identity as an open question.</p>
+          <div class="chapter" id="two-pens"><b></b> 07 / Two pens</div>
           <h2>Could the same writer draw it twice?</h2>
           <p>Try writing a capital F twice. You might start both at the top, lift the pen in the same places and hesitate before the middle bar. Now write a seven. How much of that habit carries over?</p>
           <p>GAN16 could draw a convincing F. When we compared two attempts at the same character, the path gave almost no clue that the same simulated writer had drawn both. GAN61A went too far the other way. Its repetitions were easier to match than real ones.</p>
@@ -1273,9 +1335,6 @@
             </table>
             <figcaption>For each character we compared the next attempt with one by a different writer with the same labels. Chance is 50%. A score above the real reference can indicate too little variation.</figcaption>
           </figure>
-          <h3>Let the writer choose a way to draw</h3>
-          <p>We returned to GAN16’s stroke templates. G1 samples a writer’s features across the alphabet. During training, pairs of requests that differ by one trait teach it how those features tend to change. The planner uses those features to choose among up to eight stroke families per character. Each family supplies a path, pen lifts and a clock. G2 adjusts the path and timing using the requested labels and a mix of shared and fresh noise.</p>
-          <p>We also learned why a high recognition score could be misleading. A broken loop made of taps can still look like a zero at 28 pixels. We kept separate checks for the requested character, continuity, placement and timing. On synthetic tablet prompts, 68.4% of GAN73JDH glyphs were both recognized and accepted, up from 64.0% with GAN16.</p>
           <p>Matching across <em>different</em> letters remains difficult. In a separate test using summaries of shape and timing, the same writer was easier to match across characters 57.9% of the time with GAN73JDH and 93.9% with real tablet writing.</p>
           <p><a href="./generate.html#gan73jdh">Try two attempts with GAN73JDH →</a></p>
           <h3 id="latent-swap">Where did the writer’s timing go?</h3>
@@ -1286,7 +1345,7 @@
           <p>Counting directions tells us how much of a seven went right or down. It can lose the difference between a bar drawn at the start and one added at the end. We kept the order by tracing the pen’s horizontal and vertical position along the length of the ink. Lifts add no connecting line.</p>
           <p>A small classifier called Path reads those positions. We gave it a quarter of the vote for age and recorded sex. On the short prompt the eight-task average rose from 69.09% to 69.58%. The change uses real writing alone. Handedness keeps its direction vote and education keeps its existing head.</p>
           <p><a href="./summary.html#model-p28">Inspect the Path branch →</a> · <a href="./summary.html#latest">See the matched results →</a></p>
-          <div class="chapter" id="next"><b></b> 07 / Open questions</div>
+          <div class="chapter" id="next"><b></b> 08 / Open questions</div>
           <h2>What would change our minds?</h2>
           <ul>
             <li>

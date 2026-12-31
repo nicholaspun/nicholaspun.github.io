@@ -1,3 +1,4 @@
+import { examples } from "./stroke-examples.mjs";
 import { attempts } from "./attempts.mjs";
 import { digits, shared, plans, traces, roundtrip } from "./draws.mjs";
 
@@ -64,7 +65,7 @@ for (const button of document.querySelectorAll("#sheets button")) {
 const alphabet =
   "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const viewers = {};
-function demo(id, sets, labels, initial) {
+function demo(id, sets, labels, initial, letters = alphabet) {
   const board = document.querySelector("#" + id + " .board");
   const timed = id === "speed" || id === "closing",
     pilot = id === "pilot";
@@ -74,7 +75,7 @@ function demo(id, sets, labels, initial) {
   const select = board.querySelector("select"),
     slider = board.querySelector("input");
   select.setAttribute("aria-label", id + " replay character");
-  for (const ch of alphabet.slice(0, pilot ? 10 : 62))
+  for (const ch of letters.slice(0, pilot ? 10 : 62))
     select.add(new Option(ch, ch));
   select.value = initial;
   const frames = board.querySelector(".frames");
@@ -120,6 +121,14 @@ function demo(id, sets, labels, initial) {
       });
       card.caption.textContent =
         card.path.length + " points · " + Math.round(elapsed) + " ms";
+      if (id === "breaks") {
+        const count = card.path.filter(p => p.start).length;
+        const taps = card.path.filter((p, j) =>
+          p.start && (j === card.path.length - 1 || card.path[j + 1].start)
+        ).length;
+        card.caption.textContent = count + (count === 1 ? " stroke" : " strokes") +
+          " · " + taps + (taps === 1 ? " tap" : " taps");
+      }
       card.ctx.canvas.setAttribute(
         "aria-label",
         card.label +
@@ -203,8 +212,9 @@ function demo(id, sets, labels, initial) {
     raf = requestAnimationFrame(frame);
   };
   refresh();
-  viewers[id] = { select, refresh, cards };
+  if (letters === alphabet) viewers[id] = { select, refresh, cards };
 }
+demo("breaks", examples, ["GAN68", "GAN69C", "GAN70C"], "F", "0IF");
 demo("attempts", attempts, ["First attempt", "Same writer", "New writer"], "F");
 demo("pilot", digits, ["GAN1", "Control", "GAN3", "GAN13 original"], "5");
 demo(

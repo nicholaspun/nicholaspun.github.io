@@ -628,3 +628,47 @@ article .tools button:hover:enabled {
     scroll-margin-top: 65px;
   }
 }
+
+/* The writer, the pen and independent checks. */
+.reading article .penflow {
+  counter-reset: stage;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.reading article .penflow li {
+  counter-increment: stage;
+  display: block;
+  position: relative;
+  padding: 0 0 24px 48px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.penflow li::before {
+  content: counter(stage);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-weight: 650;
+}
+.penflow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: var(--blue);
+  top: 35px;
+  bottom: 3px;
+  left: 16px;
+}
+.reading article .penflow li:last-child { padding-bottom: 0; }
+.penflow strong, .penchecks dt { display: block; color: var(--blue); font-weight: 650; }
+.penchecks { font-size: 15px; line-height: 1.55; }
+.penchecks dd { margin: 3px 0 16px; }
+#breaks .frames small { display: block; padding-inline: 3px; }
