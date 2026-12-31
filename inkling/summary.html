@@ -15,8 +15,8 @@
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
-    <link rel="stylesheet" href="./research.css?v=d8" />
-    <script type="module" src="./research.mjs?v=d8"></script>
+    <link rel="stylesheet" href="./research.css?v=path73" />
+    <script type="module" src="./research.mjs?v=path73"></script>
     <link rel="stylesheet" href="./flow.css" />
   </head>
   <body>
@@ -65,15 +65,50 @@
       </div>
       <nav aria-label="Research sections">
         <a href="#latest">Results</a
-        ><a href="./research.html">Research timeline ↗</a
+        ><a href="./timeline.html">Research timeline ↗</a
         ><a href="#model">Inside the model</a><a href="#letters">p and N</a
         ><a href="#data">Data &amp; limits</a>
       </nav>
 
       <section id="latest">
-        <div class="eyebrow"><b></b> The current reader · P28+D8</div>
-        <h2>Which way did you <em>draw the line?</em></h2>
-        <p>Two people can leave the same crossbar on a seven while drawing it in opposite directions. The new default gives that difference a direct vote on handedness. It also reads movement separately for each character before combining the evidence.</p>
+        <div class="eyebrow"><b></b> The current reader · P28+D8+Path</div>
+        <h2>Where did the pen <em>turn?</em></h2>
+        <p>A seven can start with a horizontal line or end with a crossbar. Both movements might point right. Path reads where they happened in the drawing and in what order. It contributes 25% of the scores for age and recorded sex. The direction model still helps with handedness. Education stays on the original neural reader.</p>
+        <table>
+          <caption>Adding Path to the same trained reader</caption>
+          <thead><tr><th scope="col">Validation measure</th><th scope="col">P28+D8</th><th scope="col">With Path</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Short prompt · eight tasks</th><td>69.09%</td><td>69.58%</td></tr>
+            <tr><th scope="row">Full prompt · eight tasks</th><td>73.12%</td><td>73.67%</td></tr>
+            <tr><th scope="row">Phone · recorded sex</th><td>68.84%</td><td>70.03%</td></tr>
+            <tr><th scope="row">Phone · age</th><td>58.98%</td><td>60.06%</td></tr>
+            <tr><th scope="row">Phone · false female rate</th><td>25.61%</td><td>24.39%</td></tr>
+            <tr><th scope="row">Phone · female recall</th><td>63.28%</td><td>64.45%</td></tr>
+          </tbody>
+        </table>
+        <p>The short prompt gained 0.49 percentage points (95% interval +0.05 to +0.94). The full prompt gained 0.55 points (+0.16 to +0.98). The phone results were more consistent than the tablet results. Both used only real training examples.</p>
+        <details><summary>Which writers and tasks count?</summary>
+          <p>We averaged eight measures equally. Two are paper accuracy for gender and education. Six are balanced accuracy for recorded sex, age and handedness on phones and tablets. The short version uses digits plus p and N where available. The full version uses 56 paper characters and 62 tablet characters. Both use ten phone digits.</p>
+          <p>We compared the same 251 phone, 76 tablet and 2,000 paper validation writers. We kept each digital writer in one of five folds and combined three seeds before classification. The 95% intervals use 5,000 paired writer resamples. Repeated use of these data during development makes the intervals exploratory. The final paper test remains sealed.</p>
+          <p>These are research validation scores. The browser averages 15 readers and uses the ten-character phone model or twelve-character tablet model according to prompt length. Neither touchscreen study recorded education, and the tablet study has two observed age groups.</p>
+          <a href="./path-results.csv">Download matched validation scores (CSV)</a>
+        </details>
+        <p><a href="#model-p28">Explore the architecture →</a> · <a href="./timeline.html#path-reader">Why we kept the path →</a></p>
+        <h3 id="pens">Two ways to generate a writer</h3>
+        <p>GAN16 picks a plan per character. GAN73JDH uses one simulated writer to help choose related plans across the alphabet. Its strokes were easier to recognize, but we recovered education less often when all four labels were requested together.</p>
+        <table>
+          <caption>Synthetic tablet writing · five folds and three seeds</caption>
+          <thead><tr><th>Measure</th><th>GAN16</th><th>GAN73JDH</th></tr></thead>
+          <tbody>
+            <tr><th>Character recognized</th><td>78.23%</td><td>81.77%</td></tr>
+            <tr><th>Recognized and passed all checks</th><td>63.98%</td><td>68.41%</td></tr>
+            <tr><th>Education recovered with all labels requested</th><td>54.94%</td><td>51.19%</td></tr>
+          </tbody>
+        </table>
+        <p>The checks cover the requested character, continuity, stroke placement and timing. They can miss unrealistic writing. Label recovery measures agreement with a separate reader on generated examples. We have no real digital education labels to validate it.</p>
+        <p><a href="./generate.html#gan73jdh">Try GAN73JDH →</a> · <a href="./timeline.html#two-pens">See how the pens evolved →</a></p>
+        <h3>Before Path</h3>
+        <p>This earlier comparison used the original browser replay for phones. The matched Path study above uses archived research predictions, so compare readers within each table.</p>
         <table>
           <caption>Same writers and prompts across readers</caption>
           <thead><tr><th scope="col">Measure</th><th scope="col">M+ / F5</th><th scope="col">P19-E</th><th scope="col">P28+D8</th></tr></thead>
@@ -88,8 +123,8 @@
         <p>Each digital average gives equal weight to balanced accuracy for recorded sex, age and hand. Hand appears separately to show where the largest gain came from. Compared with M+, the tablet average rose 9.95 percentage points (95% interval +5.58 to +14.59). The phone gain of 1.82 points is less certain (−0.35 to +4.13).</p>
         <p><strong>A tradeoff on tablets.</strong> The share of right-handed samples called left fell from 17.0% to 6.3%. The share of male-labeled samples called female rose from 7.0% to 14.9%, while recall for female-labeled samples rose from 39.4% to 70.9%. On phones that false-positive rate fell from 28.9% to 27.2%, with slightly lower recall.</p>
         <details><summary>What the numbers cover</summary>
-        <p>We replayed 502 digit sets from 251 phone writers. The new browser reader reproduced the three phone results on the recorded strokes. The 76 tablet writers each wrote digits, p and N five times. Tablet data uses a gender proxy and two age groups. Each digital writer was scored by the fold that excluded them. The intervals resample writers 5,000 times. We used these folds repeatedly during development.</p>
-        <p>Paper accuracy covers 2,000 MFHD validation writers using the twelve characters. The paper version of P28 adds a visual style classifier. The browser takes timed input, so age and education are identical to P19-E on the same drawings. Neither digital study recorded education. The final paper test remains sealed.</p>
+        <p>We replayed 502 digit sets from 251 phone writers. The previous browser reader reproduced the three phone results on the recorded strokes. The 76 tablet writers each wrote digits, p and N five times. Tablet data uses a gender proxy and two age groups. Each digital writer was scored by the fold that excluded them. The intervals resample writers 5,000 times. We used these folds repeatedly during development.</p>
+        <p>Paper accuracy covers 2,000 MFHD validation writers using the twelve characters. The paper version of P28 adds a visual style classifier. In this earlier version, age and education used P19-E on timed drawings. Neither digital study recorded education. The final paper test remains sealed.</p>
         <p><a href="./reader-results.csv">Download all metrics and paired intervals (CSV)</a></p></details>
         <p><a href="#model-p28">Explore the architecture →</a> · <a href="./benchmark.html">Compare generated writing →</a></p>
       </section>
@@ -325,12 +360,12 @@
         <p>
           Imagine drawing a seven, lifting your finger and adding a crossbar.
           All six models see the finished shape and where you slowed down.
-          Switch models to see how each represents your path.
+          Explore the current reader, the two comparison readers and three retired models here.
         </p>
         <div id="architectureChoice" hidden>
           <strong>Architecture</strong>
           <div class="switch" role="group" aria-label="Choose a model diagram">
-            <button aria-pressed="true" data-architecture="p28">P28+D8</button>
+            <button aria-pressed="true" data-architecture="p28">P28+D8+Path</button>
             <button aria-pressed="false" data-architecture="mplus">M+</button>
             <button aria-pressed="false" data-architecture="p19">P19-E</button>
             <button aria-pressed="false" data-architecture="m">M</button>
@@ -396,7 +431,7 @@
           </figcaption>
         </figure>
         <div aria-live="polite">
-          <h3 class="architecture-title" data-for="p28" hidden>P28+D8 reads movement two more ways</h3>
+          <h3 class="architecture-title" data-for="p28" hidden>P28+D8+Path follows the pen through each glyph</h3>
           <h3 class="architecture-title" data-for="p19" hidden>
             P19-E shares one reader across four tasks
           </h3>
@@ -413,7 +448,7 @@
             C4 combines the clues once
           </h3>
         </div>
-        <p data-for="p28" hidden>P28 uses the same P19-E network. It reads the polar features a second time, keeping each character in its own slot. D8 counts movement in eight overlapping directions and contributes only to handedness. Select a box for details.</p>
+        <p data-for="p28" hidden>P28 uses the same P19-E network. It reads the polar features a second time, keeping each character in its own slot. D8 counts movement in eight overlapping directions and contributes only to handedness. Path tracks position along the line for age and recorded sex. Select a box for details.</p>
         <p data-for="p19" hidden>
           The model keeps the six views from M+, then learns which parts of a
           writer’s style to use for each character and each task. Education now
@@ -566,7 +601,7 @@
           <summary>Fusion, shared pooling and task heads</summary>
           <p data-for="e12p m mplus p19 p28">
             <b>Early fusion.</b> Start with three normalized vectors per digit
-            in E12-P. M, M+, P19-E and P28+D8 add three style vectors using independent
+            in E12-P. M, M+, P19-E and P28+D8+Path add three style vectors using independent
             128 × 128 linear maps followed by normalization. Add a learned label
             for each view, then project to queries, keys and values. Four
             attention heads, each 24 features wide, compare all views of the
@@ -852,7 +887,7 @@
         </p>
       </section>
       <p class="story-link">
-        <a href="./research.html">Read the full research timeline ↗</a>
+        <a href="./timeline.html">Read the full research timeline ↗</a>
       </p>
       <footer>
         <a class="try" href="./">Try Inkling <span>↗</span></a>

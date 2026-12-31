@@ -1,8 +1,10 @@
+import { jdh } from "./jdh-v1.mjs";
+import { pathFeatures } from "./path-v1.mjs";
 import { asset, raster } from "./ink.mjs";
-import { gan16, sampleStyle, toStrokes, alphabet } from "./gan16.mjs";
+import { gan16, sampleStyle, toStrokes, alphabet } from "./gan16.mjs?v=path73";
 import { motion } from "./network.mjs?v=p19a";
-import { predictP19 } from "./p19-v1.mjs?v=d8";
-import { loadP28, segments } from "./p28-v1.mjs";
+import { predictP19 } from "./p19-v1.mjs?v=path73";
+import { loadP28, segments } from "./p28-v1.mjs?v=path73";
 
 const $ = (id) => document.getElementById(id);
 const { pixels } = raster();
@@ -28,6 +30,7 @@ const controls = traits.map(([key, name, options]) => {
   $("labels").append(label);
   return select;
 });
+let selected = "GAN16", bank, second, plan, shared, take=0;
 let generator,
   reader,
   style,
@@ -69,11 +72,18 @@ function generate(fresh) {
   stop();
   if (fresh) {
     style = sampleStyle();
+    second = sampleStyle();
+    shared = sampleStyle()[2];
+    plan = Math.floor(Math.random()*512);
+    take = 0;
     writer++;
   }
   previous = fresh ? null : current;
   const labels = controls.map((el) => Number(el.value));
-  const traces = generator(labels, style);
+  const traces = selected === "GAN16" ? generator(labels,style) :
+    bank.net(labels, [style[0], style[1], take ? second[2] : style[2]], plan, take, shared);
+  $("repeat").hidden = selected !== "GAN73JDH";
+  $("repeat").textContent = take ? "Show first attempt" : "Show second attempt";
   let duration = 0;
   const glyphs = {};
   for (const cell of cells) {
@@ -85,12 +95,12 @@ function generate(fresh) {
   current = { labels, glyphs, duration };
   $("compare").hidden = !previous;
   if (fresh) $("overlay").checked = false;
-  $("writer").textContent = "Writer " + String(writer).padStart(2, "0");
+  $("writer").textContent = "Writer " + String(writer).padStart(2, "0") + (selected === "GAN73JDH" ? " · Take " + (take+1) : "");
   $("results").hidden = true;
   $("results").replaceChildren();
   $("status").textContent = "";
   $("read").disabled = false;
-  $("read").textContent = "Run P28+D8";
+  $("read").textContent = "Run P28+D8+Path";
   $("playback").disabled = false;
   drawSheet();
 }
@@ -219,6 +229,41 @@ $("lock").onchange = () => {
 };
 $("new").onclick = () => generate(true);
 
+$("repeat").onclick = () => {
+  take = 1 - take;
+  generate(false);
+};
+const pens = [...document.querySelectorAll("[data-pen]")];
+async function switchPen(name) {
+  if (selected === name) return;
+  $("settings").disabled = true;
+  try {
+    if (name === "GAN73JDH" && !bank) {
+      $("penNote").textContent = "Loading GAN73JDH (14 MB)…";
+      bank = await asset("jdh-v1.json","jdh-v1.bin",jdh);
+    }
+    selected = name;
+    take = 0;
+    for (const button of pens) button.setAttribute("aria-pressed", String(button.dataset.pen === name));
+    $("penNote").textContent = name === "GAN16"
+      ? "The original pen picks a stroke plan for each character."
+      : "This pen shares a writer’s habits across attempts. Try the second sheet and overlay the first.";
+    generate(false);
+  } catch (error) {
+    $("penNote").textContent = "Couldn’t load GAN73JDH. GAN16 is still available. Select the pen to retry.";
+    console.error(error);
+  } finally {
+    $("settings").disabled = false;
+  }
+}
+for (const button of pens) button.onclick = async () => {
+  await switchPen(button.dataset.pen);
+  history.replaceState(null, "", location.pathname + location.search + (selected === "GAN73JDH" ? "#gan73jdh" : ""));
+};
+addEventListener("hashchange", () => {
+  if (generator) switchPen(location.hash === "#gan73jdh" ? "GAN73JDH" : "GAN16");
+});
+
 function showComparison(labels, scores) {
   const results = $("results");
   let specified = 0,
@@ -266,14 +311,14 @@ function showComparison(labels, scores) {
       " of " +
       specified +
       " requested labels matched the reader’s top choices. Percentages are model scores."
-    : "No labels requested. Here are P28+D8’s top choices.";
+    : "No labels requested. Here are P28+D8+Path’s top choices.";
 }
 $("read").onclick = async () => {
   const sample = current;
   $("read").disabled = true;
   $("status").textContent = reader
     ? "Reading the strokes…"
-    : "Loading P28+D8 and reading the strokes…";
+    : "Loading P28+D8+Path and reading the strokes…";
   try {
     reader ??= loadP28();
     const { meta, net } = await reader;
@@ -285,7 +330,7 @@ $("read").onclick = async () => {
     const scores = predictP19(
       net,
       drawings.map(pixels),
-      drawings.map((d) => ({ ...motion(d), segments: segments(d) })),
+      drawings.map((d) => ({ ...motion(d), segments: segments(d), path: pathFeatures(d) })),
     );
     showComparison(sample.labels, scores);
     $("read").textContent = "Read complete";
@@ -293,7 +338,7 @@ $("read").onclick = async () => {
     reader = null;
     if (current !== sample) return;
     $("status").textContent =
-      "P28+D8 couldn’t read this sheet. Please try again.";
+      "P28+D8+Path couldn’t read this sheet. Please try again.";
     $("read").disabled = false;
     console.error(e);
   }
@@ -303,6 +348,7 @@ try {
   makeSheet();
   generate(true);
   $("settings").disabled = false;
+  if (location.hash === "#gan73jdh") await switchPen("GAN73JDH");
 } catch (e) {
   $("failure").hidden = false;
   $("writer").textContent = "Unavailable";

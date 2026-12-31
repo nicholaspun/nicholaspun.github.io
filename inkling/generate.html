@@ -11,8 +11,8 @@
     <title>Generate handwriting · Inkling</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=p19a" />
-    <link rel="stylesheet" href="./generate.css" />
-    <script type="module" src="./generate.mjs?v=d8"></script>
+    <link rel="stylesheet" href="./generate.css?v=path73" />
+    <script type="module" src="./generate.mjs?v=path73"></script>
   </head>
   <body>
     <header>
@@ -33,14 +33,19 @@
       <div class="lead">
         <h1>From labels to <em>ink.</em></h1>
         <p>
-          Give GAN16 a few clues and watch it write. Then see which labels a
-          second model can recover from the strokes alone.
+          Choose a pen and a few labels. Watch it write 62 characters, then see what the reader picks up from the strokes.
         </p>
       </div>
       <div class="workbench">
         <section class="controls" aria-label="Generator settings">
           <fieldset disabled id="settings">
-            <legend>Requested labels</legend>
+            <legend>Choose a pen</legend>
+            <div class="pens" role="group" aria-label="Generator">
+              <button type="button" data-pen="GAN16" aria-pressed="true">GAN16</button>
+              <button type="button" data-pen="GAN73JDH" aria-pressed="false">GAN73JDH</button>
+            </div>
+            <p id="penNote" class="hint" role="status">The original pen picks a stroke plan for each character.</p>
+            <button type="button" id="repeat" hidden>Show second attempt</button>
             <div id="labels"></div>
             <label class="tick"
               ><input type="checkbox" id="lock" checked /> Lock writer
@@ -87,24 +92,23 @@
         <div class="readIntro">
           <div>
             <div class="eyebrow"><b></b> Read it back</div>
-            <h2>What does P28+D8 see?</h2>
+            <h2>What does P28+D8+Path see?</h2>
             <p>
               It gets the same twelve drawings as the original experiment —
               <strong>0–9, p and N</strong>. Your requested labels stay hidden
               from the reader.
             </p>
           </div>
-          <button class="primary" id="read" disabled>Run P28+D8</button>
+          <button class="primary" id="read" disabled>Run P28+D8+Path</button>
         </div>
         <p id="status" role="status"></p>
         <div id="results" hidden></div>
       </section>
       <p class="note">
         <strong>These are synthetic samples.</strong> A label can change the
-        pen’s movement without making the result recognizable to P28+D8. We have
-        no real touchscreen education labels to check that connection. Both
-        models run in your browser and nothing you choose is uploaded.
-        <a href="./benchmark.html">Compare the generators →</a> · <a href="./research.html#strokes">How the generator works →</a>
+        pen’s movement without making the result recognizable to P28+D8+Path. We have
+        no real touchscreen education labels to check that connection. Your choices stay in your browser. GAN73JDH uses 512 precomputed synthetic writer plans with two attempts for each combination of labels. Its pen generates fresh coordinates and timing on your device. The 45+ and education settings extend beyond the labels in the tablet training set.
+        <a href="./benchmark.html">Compare the generators →</a> · <a href="./timeline.html#two-pens">How the generator works →</a>
       </p>
     </main>
     <dialog id="detail" aria-labelledby="symbol">

@@ -1,3 +1,4 @@
+import { attempts } from "./attempts.mjs";
 import { digits, shared, plans, traces, roundtrip } from "./draws.mjs";
 
 // Preserve bookmarks to the previous one-page results and model guide.
@@ -204,6 +205,7 @@ function demo(id, sets, labels, initial) {
   refresh();
   viewers[id] = { select, refresh, cards };
 }
+demo("attempts", attempts, ["First attempt", "Same writer", "New writer"], "F");
 demo("pilot", digits, ["GAN1", "Control", "GAN3", "GAN13 original"], "5");
 demo(
   "writer",
@@ -242,6 +244,7 @@ function updateStrip() {
     ["plans", 0, "GAN15", "Trace ink"],
     ["plans", 3, "GAN16", "Plan strokes"],
     ["speed", 2, "GAN32", "Learn timing"],
+    ["attempts", 0, "GAN73JDH", "Repeat a style"],
   ];
   strip.replaceChildren();
   const entries = columns.map(([id, i, label, note]) => {

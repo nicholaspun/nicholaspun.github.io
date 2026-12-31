@@ -1002,3 +1002,17 @@ footer p {
   .style-lab .switch button { padding-inline:2px; font-size:12px; }
   #styleWeights div { grid-template-columns:83px 1fr 45px; font-size:13px; }
 }
+
+#latest h3 { margin-top: 2em; margin-bottom: .6em; }
+#latest caption { text-align: left; font-weight: 550; padding: 12px 0 6px; }
+#latest :is(th,td):not(:first-child) { padding-left: 10px; text-align:right; }
+#latest details { margin: 18px 0; }
+@media (max-width: 780px) {
+  #architectureChoice .switch {
+    display:grid;
+    grid-template-columns:1.8fr 1fr 1fr;
+    width:100%;
+  }
+  #architectureChoice .switch button { min-width: 0; padding-inline:2px; white-space:nowrap; }
+  #architectureChoice strong {display:none}
+}

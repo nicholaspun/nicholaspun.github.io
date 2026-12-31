@@ -430,3 +430,9 @@ dialog {
     padding: 16px;
   }
 }
+
+.pens {display:grid; grid-template-columns:1fr 1.3fr; gap:4px; margin:16px 0 8px; background:#edeee9; border-radius:12px; padding:4px}
+.pens button, #repeat {padding:10px 5px; font-size:14px; font-weight:600; border:0; color:var(--blue); background:transparent; border-radius:9px;}
+.pens [aria-pressed=true]{background:var(--blue);color:white;}
+#penNote{margin:0;line-height:1.5}
+#repeat{padding:8px 0;text-decoration:underline;text-underline-offset:4px;}

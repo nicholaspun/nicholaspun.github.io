@@ -1,3 +1,4 @@
+import { pathScores } from "./path-v1.mjs";
 import { asset } from "./ink.mjs";
 import { p19 } from "./p19-v1.mjs?v=d8";
 import { softmax } from "./network.mjs?v=p19a";
@@ -76,7 +77,7 @@ function direction(t, paths) {
   );
 }
 
-export function augment(meta, buffer, base) {
+export function augment(meta, buffer, base, path = null) {
   const data = new Float32Array(buffer);
   if (
     meta.base !== base.sha256 ||
@@ -127,15 +128,24 @@ export function augment(meta, buffer, base) {
       out.hand[i] = 0.65 * out.hand[i] + 0.35 * z[i + 2];
       if (h) out.hand[i] = 0.65 * out.hand[i] + 0.35 * h[i];
     }
+    const extra = path && pathScores(path[n][fold], paths);
+    if (extra) {
+      for (let i = 0; i < 2; i++) out.sex[i] = 0.75 * out.sex[i] + 0.25 * extra[i];
+      for (let i = 0; i < 3; i++) out.age[i] = 0.75 * out.age[i] + 0.25 * extra[2+i];
+    }
   };
 }
 export async function loadP28() {
-  const [base, extra] = await Promise.all([
+  const [base, path, extra] = await Promise.all([
     asset("p19-v1.json", "p19-v1.bin", (_, b) => b),
+    fetch("./path-v1.json").then(r => {
+      if (!r.ok) throw Error("Missing Path model");
+      return r.json();
+    }),
     asset("p28-v1.json", "p28-v1.bin", (_, b) => b),
   ]);
   return {
-    meta: extra.meta,
-    net: p19(base.meta, base.net, augment(extra.meta, extra.net, base.meta)),
+    meta: {...extra.meta, architecture: "P28 Combined + P37D8 + Path"},
+    net: p19(base.meta, base.net, augment(extra.meta, extra.net, base.meta, path)),
   };
 }

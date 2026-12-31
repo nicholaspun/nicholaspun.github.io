@@ -1,4 +1,4 @@
-import { drawArchitecture } from "./architecture.mjs?v=d8";
+import { drawArchitecture } from "./architecture.mjs?v=path73";
 import { motion } from "./network.mjs?v=six1";
 const $ = (id) => document.getElementById(id);
 const blue = "#354bc9",

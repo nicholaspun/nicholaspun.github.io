@@ -799,3 +799,6 @@ body[data-shared-prompt] .model-row { flex-wrap: wrap; }
 @media(max-width: 570px) {
   body[data-shared-prompt] .model-toggle { display: grid; grid-template-columns: repeat(3,1fr); width:100%; gap:3px; }
 }
+@media(max-width:570px) {
+  body[data-shared-prompt] .model-toggle { grid-template-columns: 1.9fr .8fr 1fr; }
+}

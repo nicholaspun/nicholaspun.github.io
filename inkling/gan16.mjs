@@ -79,6 +79,11 @@ export function gan16(meta, buffer) {
     data.length !== meta.size
   )
     throw Error("Wrong generator");
+  return makePen(meta, buffer);
+}
+
+export function makePen(meta, buffer) {
+  const data = new Float32Array(buffer);
   const weights = Object.fromEntries(
     Object.entries(meta.tensors).map(([name, [a, n]]) => [
       name,
@@ -92,7 +97,7 @@ export function gan16(meta, buffer) {
       name + ".2",
     );
   const { prob, center, basis, starts } = weights;
-  return (labels, [u, w, z]) => {
+  return (labels, [u, w, z], plan = null) => {
     const condition = [2, 3, 2, 4].flatMap((size, i) =>
       Array.from({ length: size }, (_, j) =>
         labels[i] === -1 ? 0 : 3 * (Number(labels[i] === j) - 1 / size),
@@ -104,6 +109,7 @@ export function gan16(meta, buffer) {
         threshold = u[i] * row.reduce((a, b) => a + b, 0);
       while (q < i * 8 + 7 && threshold >= prob[q] && prob[q + 1] > 0)
         threshold -= prob[q++];
+      if (plan) q = i * 8 + plan[i];
       const st = starts.subarray(q * 32, q * 32 + 32);
       const base = Array.from(center.subarray(q * 97, q * 97 + 97), (v, j) => {
         let residual = 0;

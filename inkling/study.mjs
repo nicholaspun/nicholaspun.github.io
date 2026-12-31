@@ -139,7 +139,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
       ),
       models: {
         motion: result.motionModel,
-        image: ["P19-E", "P28+D8"].includes(result.motionModel)
+        image: ["P19-E", "P28+D8+Path"].includes(result.motionModel)
           ? result.motionModel
           : "F5",
       },
@@ -227,7 +227,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
         data.input +
         " · " +
         data.motionModel +
-        (["P19-E", "P28+D8"].includes(data.motionModel)
+        (["P19-E", "P28+D8+Path"].includes(data.motionModel)
           ? " · JSON"
           : " + F5 · JSON");
       clearConsent();

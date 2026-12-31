@@ -2,7 +2,7 @@
 const graph = document.getElementById("graph");
 const inspector = document.getElementById("inspector");
 const title = {
-  p28: "P28+D8",
+  p28: "P28+D8+Path",
   m: "M",
   mplus: "M+",
   p19: "P19-E",
@@ -186,7 +186,7 @@ function model(key) {
     nodes.heads = [
       "P19-E heads",
       "11 logits",
-      "Each task gets a linear classifier. Age and education go straight to softmax. Recorded sex and handedness also get a second opinion from the polar features.",
+      "Each task gets a linear classifier. Education goes straight to softmax. Path refines age. Recorded sex and handedness also get a second opinion from the polar features.",
       "2 + 3 + 2 + 4",
     ];
     nodes.ridge = [
@@ -201,20 +201,28 @@ function model(key) {
       "Resample each glyph to 32 points. Ignore jumps across lifts. Each segment in the first four strokes votes by length across eight overlapping compass directions. Training adjusts the centers and widths of the circular curves. Separate classifiers read the ten and twelve character prompts.",
       "8 votes × 10 or 12 glyphs",
     ];
+    nodes.route = [
+      "Pen path",
+      "Path · 25%",
+      "Follow pen-down distance from start to finish, skipping lifts. For each glyph, three sine and cosine pairs summarize horizontal and vertical position. A linear classifier reads the 12 values per glyph and contributes a quarter of the age and recorded sex scores.",
+      "12 × 10 or 12 glyphs → 5 scores",
+    ];
     nodes.final = [
       "Combine scores",
       "15 readers",
-      "Handedness gets one last blend with D8. The other scores pass through unchanged. Each fold and seed converts its scores to probabilities, then the browser averages all fifteen. When a drawing cannot fit the 32 points, the polar blend alone supplies hand scores.",
+      "D8 contributes 35% for hand. Path contributes 25% for age and recorded sex. Education keeps the neural score. Each fold and seed converts its scores to probabilities, then the browser averages all fifteen. When a drawing cannot fit the 32 points, the polar blend alone supplies hand scores.",
       "Hand · 65% P28 + 35% D8",
     ];
     rows.pop();
-    rows.push(["ridge", "heads", "angle"], ["final"]);
+    rows.push(["ridge", "heads", "angle"], ["route","final"]);
     edges.push(
       ["path", "ridge", "left"],
       ["input", "angle", "right"],
       ["heads", "final"],
       ["ridge", "final"],
       ["angle", "final"],
+      ["input", "route", "left"],
+      ["route", "final"],
     );
   }
   return { nodes, rows, edges };
@@ -283,7 +291,9 @@ export function drawArchitecture(key) {
       const level =
         (s.end + t.y) / 2 +
         (b === "hidden" ? -6 : b === "blend" && key === "p19" ? 6 : 0);
-      const d = side
+      const d = a === "route" && b === "final"
+        ? "M" + s.right + " " + (s.y + s.end) / 2 + "H" + (t.left - 3)
+        : side
         ? "M" +
           s[side] +
           " " +
@@ -329,7 +339,7 @@ export function drawArchitecture(key) {
   };
   inspect(
     key === "p28"
-      ? "angle"
+      ? "route"
       : key === "p19"
         ? "update"
         : key === "c4"
