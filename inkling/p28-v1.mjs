@@ -1,6 +1,6 @@
 import { pathScores } from "./path-v1.mjs";
 import { asset } from "./ink.mjs";
-import { p19 } from "./p19-v1.mjs?v=d8";
+import { p19 } from "./p19-v1.mjs?v=route75";
 import { softmax } from "./network.mjs?v=p19a";
 
 // Reserve endpoints, then distribute the remaining points in proportion to
@@ -82,7 +82,7 @@ export function augment(meta, buffer, base, path = null) {
   if (
     meta.base !== base.sha256 ||
     meta.size !== data.length ||
-    meta.prompt !== base.prompt ||
+    !([base.prompt, base.prompt + "dDH"].includes(meta.prompt)) ||
     meta.members.length !== 15
   )
     throw Error("Incompatible P28 reader");
@@ -102,7 +102,7 @@ export function augment(meta, buffer, base, path = null) {
   return (fold, index, polar, paths, out) => {
     const t = members[fold * 3 + index],
       n = polar.length;
-    const x = new Float64Array(14 * 128);
+    const x = new Float64Array(t.w.length / 4);
     for (let j = 0; j < 128; j++) {
       let sum = 0,
         sq = 0;
@@ -135,17 +135,27 @@ export function augment(meta, buffer, base, path = null) {
     }
   };
 }
+export function routedReader(base, extra, path, route) {
+  if (route.meta.prompt !== "0123456789pNdDH" ||
+      route.meta.ids.join() !== "0,1,2,3,4,5,6,7,8,9,25,49,13,39,43")
+    throw Error("Wrong routing order");
+  return p19(base.meta, base.net, augment(extra.meta, extra.net, base.meta, path), {
+    ids: route.meta.ids,
+    adjust: augment(route.meta, route.net, base.meta, {13: route.meta.path}),
+  });
+}
 export async function loadP28() {
-  const [base, path, extra] = await Promise.all([
+  const [base, path, extra, route] = await Promise.all([
     asset("p19-v1.json", "p19-v1.bin", (_, b) => b),
     fetch("./path-v1.json").then(r => {
       if (!r.ok) throw Error("Missing Path model");
       return r.json();
     }),
     asset("p28-v1.json", "p28-v1.bin", (_, b) => b),
+    asset("route75-v1.json", "route75-v1.bin", (_, b) => b),
   ]);
   return {
-    meta: {...extra.meta, architecture: "P28 Combined + P37D8 + Path"},
-    net: p19(base.meta, base.net, augment(extra.meta, extra.net, base.meta, path)),
+    meta: {...route.meta, architecture: "P28 Combined + P37D8 + Path"},
+    net: routedReader(base, extra, path, route),
   };
 }

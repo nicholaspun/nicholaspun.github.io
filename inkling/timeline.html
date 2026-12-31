@@ -1345,6 +1345,9 @@
           <p>Counting directions tells us how much of a seven went right or down. It can lose the difference between a bar drawn at the start and one added at the end. We kept the order by tracing the pen’s horizontal and vertical position along the length of the ink. Lifts add no connecting line.</p>
           <p>A small classifier called Path reads those positions. We gave it a quarter of the vote for age and recorded sex. On the short prompt the eight-task average rose from 69.09% to 69.58%. The change uses real writing alone. Handedness keeps its direction vote and education keeps its existing head.</p>
           <p><a href="./summary.html#model-p28">Inspect the Path branch →</a> · <a href="./summary.html#latest">See the matched results →</a></p>
+          <h3 id="five-letters">Do the same letters help every task?</h3>
+          <p>The original p and N came from an earlier reader. When we reran the prompt search with Path, adding d, D and H helped us spot left-handed writing on tablets. But replacing p and N with those letters hurt age prediction. We could ask for five letters and let each task read just the ones that helped it.</p>
+          <p>We kept p and N for age, gave d, D and H to recorded sex and hand, and used all five for education. Across 335 right-handed tablet attempts, false left calls fell from 21 to 11. False female calls rose. With only nine left-handed writers and many combinations tried, we still need fresh writers to check the tradeoff. <a href="./summary.html#letters">See the comparison →</a></p>
           <div class="chapter" id="next"><b></b> 08 / Open questions</div>
           <h2>What would change our minds?</h2>
           <ul>

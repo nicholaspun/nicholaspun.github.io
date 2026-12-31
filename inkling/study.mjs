@@ -144,7 +144,7 @@ export function setupStudy({ traits, answers, strokeInfo }) {
           : "F5",
       },
       ...(result.handPrompt
-        ? { hand_prompt: result.handPrompt, education_prompt: symbols }
+        ? { hand_prompt: result.handPrompt, education_prompt: result.educationPrompt ?? symbols }
         : {}),
       ...(scores.handBaseline
         ? { digits_only_hand: Array.from(scores.handBaseline) }

@@ -36,8 +36,8 @@ function model(key) {
   const nodes = {
     input: [
       "Drawings",
-      "10 or 12 symbols",
-      "Each drawing supplies positions and timestamps. Lift the pen and a new stroke begins. The browser processes the ten digits first, then repeats the calculation with p and N if supplied.",
+      key === "p28" ? "10, 12 or 15 symbols" : "10 or 12 symbols",
+      key === "p28" ? "Start with ten digits. With all five letters, age also uses p and N, recorded sex and hand use d, D and H, and education uses all 15 drawings." : "Each drawing supplies positions and timestamps. Lift the pen and a new stroke begins. The browser processes the ten digits first, then repeats the calculation with p and N if supplied.",
       "One image and two sequences per character",
     ],
     shape: [
@@ -198,14 +198,14 @@ function model(key) {
     nodes.angle = [
       "Direction",
       "D8 · 8 bins",
-      "Resample each glyph to 32 points. Ignore jumps across lifts. Each segment in the first four strokes votes by length across eight overlapping compass directions. Training adjusts the centers and widths of the circular curves. Separate classifiers read the ten and twelve character prompts.",
-      "8 votes × 10 or 12 glyphs",
+      "Resample each glyph to 32 points. Ignore jumps across lifts. Each segment in the first four strokes votes by length across eight overlapping compass directions. Training adjusts the centers and widths of the circular curves. The longest prompt sends digits plus d, D and H to the 13-character classifier.",
+      "8 votes × 10, 12 or 13 glyphs",
     ];
     nodes.route = [
       "Pen path",
       "Path · 25%",
       "Follow pen-down distance from start to finish, skipping lifts. For each glyph, three sine and cosine pairs summarize horizontal and vertical position. A linear classifier reads the 12 values per glyph and contributes a quarter of the age and recorded sex scores.",
-      "12 × 10 or 12 glyphs → 5 scores",
+      "12 values per glyph · 10, 12 or 13 glyphs",
     ];
     nodes.final = [
       "Combine scores",

@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#f7f5ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Inkling · A handwriting experiment</title>
-<link rel="stylesheet" href="./style.css?v=path73">
+<link rel="stylesheet" href="./style.css?v=route75">
 <link rel="icon" href="data:,">
-<script type="module" src="./app.mjs?v=path73"></script>
+<script type="module" src="./app.mjs?v=route75"></script>
 </head>
 <body data-shared-prompt>
 <header><div class="brand"><svg viewBox="0 0 56 36" aria-hidden="true"><path d="M3 28 Q23 -7 21 11 T12 30 Q8 34 28 13 T27 26 Q19 35 38 21 T42 24 Q39 28 53 22"/></svg>Inkling</div><button class="plain" id="info">How it works <span>?</span></button></header>
@@ -17,10 +17,10 @@
 <div class="intro">
 <div class="eyebrow"><b></b> A handwriting experiment</div>
 <h1>What does your<br><em>handwriting</em> say?</h1>
-<p class="summary">Write 0–9, then try lowercase p and uppercase N. Explore what shape and rhythm suggest about age, handedness, recorded sex and education.</p>
+<p class="summary">Write 0–9, then try p, N, d, D and H. Explore what shape and rhythm suggest about age, handedness, recorded sex and education.</p>
 <p class="caution">For curiosity only. Try a finger or stylus. Mouse results are less certain.</p>
 <p class="caution" id="paired" hidden></p>
-<div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">2 optional letters</span></div>
+<div class="progress"><span id="step">Digit 1 of 10</span><span id="remaining">5 optional letters</span></div>
 <div id="strip" aria-label="Your samples"></div>
 <p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h12v9H4zM6 8V6a4 4 0 1 1 8 0v2M10 11v3"/></svg>Inkling never uploads your drawings.</p>
 <p class="caution"><a href="./generate.html" target="_blank" rel="noopener noreferrer">Try it in reverse · Generate handwriting ↗</a></p>
@@ -106,7 +106,7 @@
 </main>
 <dialog id="details" aria-labelledby="about"><form method="dialog"><button class="plain" aria-label="Close">×</button></form>
 <h2 id="about">How it works</h2>
-<p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. After 0–9, stop for a first result or add lowercase p and uppercase N. Every model reads the same set for all four scores.</p>
+<p>Draw one character at a time, then tap Next. Select a completed sample to redraw it. You can see results after the ten digits, after p and N, or after all five letters. With all 15 drawings, age uses digits plus p and N. Recorded sex and handedness use digits plus d, D and H. Education uses every drawing. The two earlier readers stop at p and N.</p>
 <p>Compare the same drawings with three readers. M+ uses a separate image model for education. P19-E combines shape, movement and timing for all four scores. P28+D8+Path adds the route your pen took to the evidence for recorded sex and age and uses stroke direction for handedness.</p>
 <p>Training included <a href="https://github.com/PhilipCorr/numeral-gesture-dataset">finger drawings</a> and <a href="https://github.com/CognitiveModeling/DigiLeTs">stylus drawings</a>. The studies recorded sex or gender differently. These scores cannot establish gender identity. Neither touchscreen dataset includes education labels. <a href="./summary.html#model-p28">Explore the reader architecture →</a></p>
 <p>These categories do not describe everyone. The percentages are model outputs, not verified probabilities about you. Don’t use them to make decisions about people.</p>

@@ -16,7 +16,7 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css?v=six1" />
     <link rel="stylesheet" href="./research.css?v=path73" />
-    <script type="module" src="./research.mjs?v=path73"></script>
+    <script type="module" src="./research.mjs?v=route75"></script>
     <link rel="stylesheet" href="./flow.css" />
   </head>
   <body>
@@ -66,7 +66,7 @@
       <nav aria-label="Research sections">
         <a href="#latest">Results</a
         ><a href="./timeline.html">Research timeline ↗</a
-        ><a href="#model">Inside the model</a><a href="#letters">p and N</a
+        ><a href="#model">Inside the model</a><a href="#letters">Five letters</a
         ><a href="#data">Data &amp; limits</a>
       </nav>
 
@@ -90,7 +90,7 @@
         <details><summary>Which writers and tasks count?</summary>
           <p>We averaged eight measures equally. Two are paper accuracy for gender and education. Six are balanced accuracy for recorded sex, age and handedness on phones and tablets. The short version uses digits plus p and N where available. The full version uses 56 paper characters and 62 tablet characters. Both use ten phone digits.</p>
           <p>We compared the same 251 phone, 76 tablet and 2,000 paper validation writers. We kept each digital writer in one of five folds and combined three seeds before classification. The 95% intervals use 5,000 paired writer resamples. Repeated use of these data during development makes the intervals exploratory. The final paper test remains sealed.</p>
-          <p>These are research validation scores. The browser averages 15 readers and uses the ten-character phone model or twelve-character tablet model according to prompt length. Neither touchscreen study recorded education, and the tablet study has two observed age groups.</p>
+          <p>These are research validation scores. The browser averages 15 readers. The ten- and twelve-character choices remain available alongside <a href="#letters">the new fifteen-character prompt</a>. Neither touchscreen study recorded education, and the tablet study has two observed age groups.</p>
           <a href="./path-results.csv">Download matched validation scores (CSV)</a>
         </details>
         <p><a href="#model-p28">Explore the architecture →</a> · <a href="./timeline.html#path-reader">Why we kept the path →</a></p>
@@ -669,7 +669,30 @@
 
       <section id="letters">
         <div class="eyebrow"><b></b> 03 / The optional letters</div>
-        <h2>Why <em>p and N?</em></h2>
+        <h2>Which letters <em>help?</em></h2>
+        <p>You can stop after the ten digits, add p and N, or finish with d, D and H. In the 15-character version of P28+D8+Path, each task reads a different selection of the same drawings.</p>
+        <table class="numeric">
+          <caption>What the current reader uses</caption>
+          <thead><tr><th>Task</th><th>Digits</th><th>Letters</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Age</th><td>0–9</td><td>p N</td></tr>
+            <tr><th scope="row">Recorded sex and hand</th><td>0–9</td><td>d D H</td></tr>
+            <tr><th scope="row">Education</th><td>0–9</td><td>p N d D H</td></tr>
+          </tbody>
+        </table>
+        <p>In an exploratory comparison of 246 prompt and routing choices, the eight-task average rose from 69.58% to 71.31%. The gain was uncertain after accounting for the search. The phone study had digits only, so all phone scores stayed fixed. The two paper tasks used all 15 images, including paper gender. The browser reads recorded sex from timed writing.</p>
+        <table class="numeric">
+          <caption>What changed on tablet</caption>
+          <thead><tr><th>Measure</th><th>12 drawings</th><th>15 drawings</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">False left</th><td>6.27%</td><td>3.28%</td></tr>
+            <tr><th scope="row">Left recall</th><td>53.33%</td><td>64.44%</td></tr>
+            <tr><th scope="row">False female</th><td>13.95%</td><td>16.28%</td></tr>
+            <tr><th scope="row">Female recall</th><td>72.73%</td><td>83.64%</td></tr>
+          </tbody>
+        </table>
+        <p class="note">These are repeated attempts from 76 writers. Only nine wrote left-handed. False left counts right-handed attempts called left, and false female counts attempts labeled male called female. The two earlier browser models still use the first 12 drawings.</p>
+        <h3>How we originally picked p and N</h3>
         <p>
           Two readers, P4 and P19-E, independently picked the same pair for
           recorded sex or gender and education from a limited menu. P19-E also

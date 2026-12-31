@@ -1,10 +1,10 @@
 import { jdh } from "./jdh-v1.mjs";
 import { pathFeatures } from "./path-v1.mjs";
 import { asset, raster } from "./ink.mjs";
-import { gan16, sampleStyle, toStrokes, alphabet } from "./gan16.mjs?v=path73";
+import { gan16, sampleStyle, toStrokes, alphabet } from "./gan16.mjs?v=route75";
 import { motion } from "./network.mjs?v=p19a";
-import { predictP19 } from "./p19-v1.mjs?v=path73";
-import { loadP28, segments } from "./p28-v1.mjs?v=path73";
+import { predictP19 } from "./p19-v1.mjs?v=route75";
+import { loadP28, segments } from "./p28-v1.mjs?v=route75";
 
 const $ = (id) => document.getElementById(id);
 const { pixels } = raster();

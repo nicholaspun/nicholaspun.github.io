@@ -787,9 +787,14 @@ aside {
 }
 
 body[data-shared-prompt] :is(#strip, #samples) {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(15, minmax(0, 1fr));
 }
-body[data-shared-prompt] #strip button:nth-last-child(3) { border-style: solid; }
+body[data-shared-prompt] #strip button:nth-child(n+11) { border-style: dashed; }
+body[data-shared-prompt] #samples:has(img:nth-child(12):last-child) { grid-template-columns: repeat(12, minmax(0,1fr)); }
+@media (max-width: 540px) {
+  body[data-shared-prompt] :is(#strip, #samples) { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+  body[data-shared-prompt] #strip button { max-height: 30px; }
+}
 @media (max-width: 520px) {
   body[data-shared-prompt] .model-toggle button { padding-inline: 1px; font-size: 14px; }
   body[data-shared-prompt] [data-model="P19-E"] { flex: 1.35; }

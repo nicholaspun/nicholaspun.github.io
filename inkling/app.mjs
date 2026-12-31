@@ -1,14 +1,14 @@
 import { pathFeatures } from "./path-v1.mjs";
 import { asset, raster } from "./ink.mjs";
-import { setupStudy } from "./study.mjs?v=path73";
+import { setupStudy } from "./study.mjs?v=route75";
 import {
   network,
   motion,
   calibratedHand,
   agePrompt,
 } from "./network.mjs?v=p19a";
-import { p19, predictP19 } from "./p19-v1.mjs?v=path73";
-import { loadP28, segments } from "./p28-v1.mjs?v=path73";
+import { p19, predictP19 } from "./p19-v1.mjs?v=route75";
+import { loadP28, segments } from "./p28-v1.mjs?v=route75";
 
 const $ = (id) => document.getElementById(id);
 const collection = document.body.hasAttribute("data-collection");
@@ -16,7 +16,7 @@ const { paint, pixels } = raster(collection);
 const promptTest = document.body.hasAttribute("data-prompt-test");
 const sharedPrompt = document.body.hasAttribute("data-shared-prompt");
 const standard = sharedPrompt
-  ? "0123456789pN"
+  ? "0123456789pNdDH"
   : promptTest
     ? "0123456789Dfg"
     : "0123456789DfU";
@@ -137,10 +137,10 @@ function refresh() {
         : "Lowercase ",
     label,
   );
-  $("skip").hidden = promptTest || !optional || (sharedPrompt && pos === 11);
+  $("skip").hidden = promptTest || !optional || (sharedPrompt && ![10, 12].includes(pos));
   if (promptTest) $("remaining").textContent = pos + 1 + " of 13 characters";
   $("skip").textContent =
-    pos === 12 ? "See results with D and f" : "See results with digits only";
+    pos === 12 ? (sharedPrompt ? "See results with p and N" : "See results with D and f") : "See results with digits only";
   $("next").textContent = pending
     ? "Scoring…"
     : pos === symbols.length - 1
@@ -281,7 +281,7 @@ $("restart").onclick = () => {
   back(0);
 };
 $("revise").onclick = () =>
-  back(collection ? Math.min(reviewCount, pages.length - 1) : 10);
+  back(collection ? Math.min(reviewCount, pages.length - 1) : sharedPrompt && current?.samples.length === 12 ? 12 : 10);
 function back(i) {
   current = null;
   study.reset(!collection && i === 0);
@@ -335,7 +335,9 @@ function prepareMessage(scores, n, samples) {
       .map((stroke) => strokeInfo.get(stroke).pointer),
   );
   const input = tools.size === 1 ? [...tools][0] : "mixed";
-  const scored = standard.slice(0, n);
+  const routed = sharedPrompt && n === 15 && selected === primary;
+  const scored = standard.slice(0, sharedPrompt && !routed ? Math.min(n,12) : n);
+  const timed = routed ? "0123456789dDH" : scored;
   const motionSymbols =
     sharedPrompt || selected === "M" || selected === "M+"
       ? scored
@@ -345,16 +347,16 @@ function prepareMessage(scores, n, samples) {
   study.prepare({
     motionModel: selected,
     ...(promptTest || sharedPrompt
-      ? { agePrompt: agePrompt(motionSymbols) }
+      ? { agePrompt: routed ? "0123456789pN" : agePrompt(motionSymbols) }
       : {}),
-    ...(sharedPrompt ? { handPrompt: scored } : {}),
-    sexPrompt: motionSymbols.slice(0, 12),
+    ...(sharedPrompt ? { handPrompt: timed, educationPrompt: scored } : {}),
+    sexPrompt: routed ? timed : motionSymbols.slice(0, 12),
     drawings: pages.slice(0, n),
     samples,
     scores,
     input,
     symbols: symbols.slice(0, n),
-    ...(collection ? { scoredPrompt: scored } : {}),
+    ...(collection || scored.length < n ? { scoredPrompt: scored } : {}),
   });
   summaryLines = [
     "Inkling · " +
@@ -375,7 +377,7 @@ function prepareMessage(scores, n, samples) {
     if (key === "hand" && scores.handBaseline) {
       summaryLines.push(
         row("Handedness 0–9", scores.handBaseline),
-        row("Handedness " + prompt, scores.hand),
+        row("Handedness " + (routed ? "0–9 + d D H" : prompt), scores.hand),
       );
     } else if (key === "education" && scores.baseline) {
       summaryLines.push(
@@ -388,6 +390,8 @@ function prepareMessage(scores, n, samples) {
       (selected === "M" || selected === "M+")
     )
       summaryLines.push(row(title + " 0–9 + D f", scores[key]));
+    else if (routed && (key === "age" || key === "sex"))
+      summaryLines.push(row(title + (key === "age" ? " 0–9 + p N" : " 0–9 + d D H"), scores[key]));
     else if (promptTest && key === "age")
       summaryLines.push(
         row(title + " " + agePrompt(motionSymbols), scores[key]),
@@ -527,11 +531,10 @@ const switches = [...document.querySelectorAll("[data-model]")];
 function showModel(name, ensemble) {
   const { drawings, samples, scores: cache } = current,
     n = samples.length;
-  if (!cache.has(name))
-    cache.set(
-      name,
-      predict(drawings, null, samples.slice(0, standard.length), ensemble),
-    );
+  if (!cache.has(name)) {
+    const count = sharedPrompt && name !== primary ? 12 : standard.length;
+    cache.set(name, predict(drawings.slice(0, count), null, samples.slice(0, count), ensemble));
+  }
   const scores = cache.get(name);
   selected = name;
   for (const b of switches)
@@ -555,8 +558,13 @@ function showModel(name, ensemble) {
     if (sharedPrompt) {
       $("description").textContent =
         n === 10
-          ? "All four scores use your digits. Try p and N to compare."
-          : "All four scores use 0–9, p and N. Changes for handedness and education show percentage points (pp) from your digits alone.";
+          ? "All four scores use your digits. Add p and N, then d, D and H to compare."
+          : (n === 15 && name === primary
+              ? "Age uses digits plus p and N. Recorded sex and hand use digits plus d, D and H. Education uses all 15."
+              : n === 15
+                ? "This earlier reader uses the first 12 drawings only, through p and N."
+                : "All four scores use digits plus p and N.") +
+            " Changes are in percentage points (pp) from digits alone.";
     } else if (promptTest) {
       $("description").textContent =
         (isStyle
@@ -640,7 +648,7 @@ async function results(n) {
         return button;
       }),
     );
-    $("revise").textContent = n === 10 ? "Try the letters →" : "Edit samples";
+    $("revise").textContent = n === 10 ? "Try the letters →" : sharedPrompt && n === 12 ? "Add d, D and H →" : "Edit samples";
     if (collection) {
       reviewCount = n;
       $("count").textContent = n + " characters";

@@ -39,8 +39,8 @@ function trunkOps(tensors) {
         tokens: [...all, fuse(all)].map((x) => transform(x)),
       };
     });
-    return (n) => {
-      const rows = stream.slice(0, n);
+    return (indices) => {
+      const rows = indices.map(i => stream[i]);
       const pool = (i) => pooledTokens(rows.map((r) => r.tokens[i]));
       const aligned = new Float32Array(128);
       for (let i = 0; i < 6; i++) {
@@ -48,7 +48,8 @@ function trunkOps(tensors) {
         for (let j = 0; j < 128; j++) aligned[j] += v[j] / 6;
       }
       return {
-        visual: imagePool.pooledTokens(visualTokens.slice(0, n)),
+        visual: imagePool.pooledTokens(indices.map(i => visualTokens[i])),
+        indices,
         late: norm(aligned),
         early: norm(pool(6)),
         polar: rows.map((r) => r.polar),
@@ -67,7 +68,7 @@ function readout(tensors, ids) {
       return softmax(tensors["branch.offset"].subarray(k, k + 4));
     }),
   );
-  return ({ visual, late, early, styles }) => {
+  return ({ visual, late, early, styles, indices }) => {
     const hidden = dense(
       dense([...late, ...early, ...norm(visual), 1, 1, 1], "shared.0").map(
         gelu,
@@ -90,7 +91,7 @@ function readout(tensors, ids) {
       const pooled = new Float32Array(64);
       views.forEach((row, i) =>
         row.forEach((v, k) => {
-          const a = gates[i][t][k] / views.length;
+          const a = gates[indices[i]][t][k] / views.length;
           for (let j = 0; j < 64; j++) pooled[j] += a * v[j];
         }),
       );
@@ -115,7 +116,7 @@ function readout(tensors, ids) {
   };
 }
 
-export function p19(meta, buffer, adjust = null) {
+export function p19(meta, buffer, adjust = null, route = null) {
   const data = new Float32Array(buffer);
   if (
     meta.architecture !== "P19-E" ||
@@ -136,34 +137,42 @@ export function p19(meta, buffer, adjust = null) {
     return {
       fold,
       project: trunkOps(tensors(trunk)),
-      heads: readers.map((r) => readout(tensors(r.layers), meta.ids)),
+      heads: readers.map((r) => readout(tensors(r.layers), route?.ids ?? meta.ids)),
     };
   });
   return (images, paths, fold = null) => {
-    if (![10, 12].includes(images.length) || paths.length !== images.length)
-      throw Error("Expected 10 or 12 characters");
+    const extended = images.length === 15 && route;
+    if ((!extended && ![10, 12].includes(images.length)) || paths.length !== images.length)
+      throw Error("Unexpected reader prompt");
+    const indices = images.map((_, i) => i);
     return folds
       .filter((f) => fold === null || f.fold === fold)
       .flatMap((f) => {
         const pool = f.project(images, paths);
-        const digits = pool(10),
-          all = images.length === 10 ? digits : pool(12);
+        const digits = pool(indices.slice(0, 10));
+        const short = images.length === 10 ? digits : pool(indices.slice(0, 12));
+        const motion = extended && pool(indices.filter(i => i !== 10 && i !== 11));
+        const full = extended && pool(indices);
         return f.heads.map((h, i) => {
-          function scores(row) {
+          function scores(row, refine = adjust) {
             const out = h(row);
-            if (adjust)
-              adjust(
+            if (refine)
+              refine(
                 f.fold,
                 i,
                 row.polar,
-                paths.slice(0, row.polar.length),
+                row.indices.map(j => paths[j]),
                 out,
               );
             for (const k of Object.keys(out)) out[k] = softmax(out[k]);
             return out;
           }
           const a = scores(digits);
-          return { all: all === digits ? a : scores(all), digits: a };
+          if (!extended) return { all: short === digits ? a : scores(short), digits: a };
+          const { sex, hand } = scores(motion, route.adjust);
+          const { age } = scores(short);
+          const { education } = scores(full, null);
+          return { all: { sex, hand, age, education }, digits: a };
         });
       });
   };
